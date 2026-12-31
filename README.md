@@ -4,3 +4,7 @@ Quiz para a passagem de ano. A TV abre `tv.html`, que também serve para control
 Cada pergunta passa por: ler a pergunta, responder, ver a resposta certa com o gráfico das escolhas e ver a classificação. No fim há pódio.
 
 As perguntas estão em `perguntas.js`. O campo `imagem` aceita um emoji ou o caminho de uma foto dentro da pasta. É preciso internet: os telemóveis e a TV falam por serviços MQTT públicos, por onde passam os nomes e as respostas.
+
+Para uma pergunta de verdadeiro ou falso, usa `tipo: "vf"` e `certa: true` ou `certa: false`.
+
+A música é gerada no browser (`som.js`), sem ficheiros. As ilustrações são do Fluent Emoji da Microsoft (licença MIT) e os títulos usam a letra Lilita One (licença OFL).

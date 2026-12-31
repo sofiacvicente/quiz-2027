@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s), m = $("#m");
-const QS = RONDAS.flatMap((r, ri) => r.perguntas.map((q, i) => ({ ...q, ri, i, de: r.perguntas.length })));
-const DUR = { escolha: 20000, numero: 30000, previsao: 20000, texto: 60000 }, LER = 5000, PODIO = 9500;
+const QS = RONDAS.flatMap((r, ri) => r.perguntas.map((q, i) => ({ ...q, ...(q.tipo === "vf" ? { tipo: "escolha", opcoes: ["Verdadeiro", "Falso"], certa: q.certa ? 0 : 1 } : {}), ri, i, de: r.perguntas.length })));
+const DUR = { escolha: 20000, numero: 30000, previsao: 20000, texto: 60000 }, LER = 5000, VER = 8000, PODIO = 9500;
 const CH = "a26-tv2", LET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 let G, rede, ligados = 0;
 const novoJogo = () => ({ cod: Array.from(crypto.getRandomValues(new Uint8Array(5)), b => LET[b % LET.length]).join(""), fase: "lobby", qi: 0, js: {}, fora: [], ans: {}, res: {}, fim: 0, em: Date.now() });
@@ -26,12 +26,12 @@ function emitir() {
   const { tipo, texto, opcoes, unidade, decimal } = x;
   if (G.fase === "ronda") d.regra = RONDAS[x.ri].regra;
   if (G.fase === "l" || G.fase === "p") Object.assign(d, { dur: G.fase === "l" ? LER : DUR[tipo], falta: Math.max(0, G.fim - Date.now()) });
-  if (G.fase === "l") d.q = { tipo, texto };
-  if (G.fase === "p") { d.q = { tipo, texto, opcoes, unidade, decimal }; d.resp = Object.keys(respostas()); }
+  if (G.fase === "l") d.q = { tipo, texto, imagem: x.imagem };
+  if (G.fase === "p") { d.q = { tipo, texto, opcoes, unidade, decimal, imagem: x.imagem }; d.resp = Object.keys(respostas()); }
   if (G.fase === "r") Object.assign(d, { q: { tipo, texto, opcoes, unidade }, certa: x.certa, semPontos: semPontos(x) });
   if (G.fase !== "lobby") {
     const a = respostas(), t = tabela(), velha = {}; if (G.fase === "c") tabela(true).forEach(j => velha[j.id] = j.lugar);
-    d.res = {};
+    d.res = {}; if (G.fase === "c") d.top = t.slice(0, 5).map(j => ({ id: j.id, nome: j.nome, av: j.av, pts: j.pts, l: j.lugar }));
     t.forEach((j, i) => {
       const o = d.res[j.id] = { pts: j.pts };
       if (G.fase === "r") Object.assign(o, { g: G.res[j.id] || 0, sg: j.sg || 0, resp: a[j.id] ? 1 : 0, v: a[j.id] ? a[j.id].v : null });
@@ -48,7 +48,7 @@ function receber(d) {
       if (Object.keys(G.js).length >= 80) return;
       const base = d.nome.trim().slice(0, 16) || "Sem nome"; let n = base, i = 2; const usados = Object.values(G.js).map(j => j.nome.toLowerCase());
       while (usados.includes(n.toLowerCase())) n = `${base} ${i++}`;
-      G.js[id] = { nome: n, pts: 0, sg: 0 }; guardar(); if (G.fase === "lobby") desenhar(); contar(); Som.entrou();
+      G.js[id] = { nome: n, pts: 0, sg: 0, av: Number.isInteger(d.av) && AVATARES[d.av] ? d.av : 0 }; guardar(); if (G.fase === "lobby") desenhar(); contar(); Som.entrou(); Fogo.rebentar();
     }
     return emitir();
   }
@@ -62,7 +62,8 @@ function receber(d) {
     emitir();
   }
 }
-function contar() { const c = $("#cont"); if (!c) return; const n = Object.keys(respostas()).length; c.innerHTML = `<b>${n}</b>${n === 1 ? "resposta" : "respostas"}<small>de ${Object.keys(G.js).length}</small>`; }
+let nResp = 0;
+function contar() { const c = $("#cont"); if (!c) return; const n = Object.keys(respostas()).length; c.innerHTML = `<b>${n}</b>${n === 1 ? "resposta" : "respostas"}<small>de ${Object.keys(G.js).length}</small>`; if (n > nResp) c.firstChild.classList.add("salta"); nResp = n; }
 
 function revelar() {
   const x = q(), a = respostas(); G.res = {};
@@ -79,7 +80,7 @@ function revelar() {
   ir("r"); Som.fimTempo(); if (!semPontos(x)) Som.certo();
 }
 function ir(f) {
-  G.fase = f; const t = { l: LER, p: DUR[q().tipo], podio: PODIO }[f]; if (t) G.fim = Date.now() + t;
+  G.fase = f; const t = { l: LER, p: DUR[q().tipo], r: VER, podio: PODIO }[f]; if (t) G.fim = Date.now() + t;
   guardar(); desenhar(true); emitir();
 }
 function seguinte() { if (ultima()) return ir("podio"); G.qi++; G.res = {}; ir(q().i === 0 ? "ronda" : "l"); }
@@ -95,45 +96,43 @@ function avancar() {
 
 // Ecrãs
 function urlJogador() { const u = new URL("./", location.href); u.search = ""; u.searchParams.set("s", G.cod); const b = new URLSearchParams(location.search).get("broker"); if (b) u.searchParams.set("broker", b); return u.href; }
-const figura = x => !x.imagem ? "" : /\.(jpe?g|png|webp|gif|svg)$/i.test(x.imagem) ? `<img src="${esc(x.imagem)}" alt="">` : `<span>${esc(x.imagem)}</span>`;
 const pergunta = x => `<h2 class="perg">${esc(x.texto)}</h2>`;
-const opcoes = (x, fim) => `<div class="tops">${x.opcoes.map((o, i) => `<div class="t${i} ${fim && x.certa != null && i !== x.certa ? "nao" : ""}"><i>${ICONES[i]}</i><span>${esc(o)}</span>${fim && i === x.certa ? "<em>✓</em>" : ""}</div>`).join("")}</div>`;
+const opcoes = (x, fim) => `<div class="tops">${x.opcoes.map((o, i) => `<div class="${tom(x, i)} ${fim && x.certa != null && i !== x.certa ? "nao" : ""}"><i>${icone(x, i)}</i><span>${esc(o)}</span>${fim && i === x.certa ? "<em>✓</em>" : ""}</div>`).join("")}</div>`;
 const unid = x => (x.unidade === "%" ? "" : " ") + esc(x.unidade);
-const quem = a => Object.entries(a).filter(([id]) => G.js[id]).map(([id, r]) => ({ id, nome: G.js[id].nome, v: r.v }));
+const quem = a => Object.entries(a).filter(([id]) => G.js[id]).map(([id, r]) => ({ id, nome: G.js[id].nome, av: G.js[id].av, v: r.v }));
 
 const ECRAS = {
   lobby() {
     const u = urlJogador(), qr = qrcode(0, "M"); qr.addData(u); qr.make(); const n = Object.entries(G.js);
     m.innerHTML = `<div class="sala"><div class="entrar"><div><p>Lê o QR com o telemóvel ou abre</p><p class="end">${esc(u.replace(/^https?:\/\//, "").replace(/\/?\?.*/, "")).replace(/([./])/g, "<wbr>$1")}</p></div><div><p>Código do jogo</p><p class="cod">${G.cod}</p></div></div><div class="qr">${qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div></div>
-      <div class="quem"><h1>Adeus 2026, Olá 2027</h1><p>${n.length ? `<b>${n.length}</b> ${n.length === 1 ? "jogador" : "jogadores"}. Clica num nome para o retirar.` : "À espera de jogadores…"}</p><div class="nomes ${n.length > 14 ? "muitos" : ""}">${n.map(([id, j]) => `<button data-id="${id}">${esc(j.nome)}</button>`).join("")}</div></div>`;
+      <div class="quem"><h1>Adeus 2026, Olá 2027</h1><p>${n.length ? `<b>${n.length}</b> ${n.length === 1 ? "jogador" : "jogadores"}. Clica num nome para o retirar.` : "À espera de jogadores…"}</p><div class="nomes ${n.length > 20 ? "muitos" : n.length > 9 ? "varios" : ""}">${n.map(([id, j]) => `<button data-id="${id}">${avatar(j.av)}<span>${esc(j.nome)}</span></button>`).join("")}</div></div>`;
     m.querySelectorAll("[data-id]").forEach(b => b.onclick = () => { delete G.js[b.dataset.id]; G.fora.push(b.dataset.id); guardar(); desenhar(); emitir(); });
   },
-  ronda(x) { const r = RONDAS[x.ri]; m.innerHTML = `<div class="abre"><p class="selo">Ronda ${x.ri + 1} de ${RONDAS.length}</p><h1>${esc(r.nome)}</h1><p>${esc(r.regra)}</p></div>`; },
-  l(x) { m.innerHTML = `<div class="abre"><p class="selo">Pergunta ${x.i + 1} de ${x.de}</p><h1 class="so">${esc(x.texto)}</h1></div><div class="barra"><div id="b"></div></div>`; },
+  ronda(x) { const r = RONDAS[x.ri]; m.innerHTML = `<div class="abre">${r.imagem ? desenho(r.imagem, "capa") : ""}<div><p class="selo">Ronda ${x.ri + 1} de ${RONDAS.length}</p><h1>${esc(r.nome)}</h1><p>${esc(r.regra)}</p></div></div>`; },
+  l(x) { m.innerHTML = `<div class="abre le"><p class="selo">Pergunta ${x.i + 1} de ${x.de}</p><h1 class="so">${esc(x.texto)}</h1></div><div class="barra"><div id="b"></div></div>`; },
   p(x) {
-    m.innerHTML = `${pergunta(x)}<div class="meio"><div class="rel" id="rel"></div><div class="img">${figura(x)}</div><div class="cont" id="cont"></div></div>${x.opcoes ? opcoes(x) : `<p class="escreve">${x.tipo === "numero" ? `Escreve o teu palpite no telemóvel, em ${esc(x.unidade)}` : "Escreve no telemóvel. Aparece aqui para todos verem"}</p>`}`;
+    m.innerHTML = `${pergunta(x)}<div class="meio"><div class="rel" id="rel"></div><div class="img">${figura(x.imagem)}</div><div class="cont" id="cont"></div></div>${x.opcoes ? opcoes(x) : `<p class="escreve">${x.tipo === "numero" ? `Escreve o teu palpite no telemóvel, em ${esc(x.unidade)}` : "Escreve no telemóvel. Aparece aqui para todos verem"}</p>`}`;
     contar();
   },
   r(x) {
     const a = quem(respostas());
     if (x.opcoes) {
       const n = x.opcoes.map((_, i) => a.filter(r => r.v === i).length), max = Math.max(1, ...n);
-      m.innerHTML = `${pergunta(x)}<div class="graf">${n.map((c, i) => `<div class="${x.certa == null || i === x.certa ? "" : "nao"}"><b>${i === x.certa ? "✓ " : ""}${c}</b><p class="t${i}" style="height:${c / max * 68}%"></p><i class="t${i}">${ICONES[i]}</i></div>`).join("")}</div>${opcoes(x, true)}${x.nota ? `<p class="nota">${esc(x.nota)}</p>` : ""}`;
+      m.innerHTML = `${pergunta(x)}<div class="graf">${n.map((c, i) => `<div class="${x.certa == null || i === x.certa ? "" : "nao"}"><b>${i === x.certa ? "✓ " : ""}${c}</b><p class="${tom(x, i)}" style="height:${c / max * 68}%"></p><i class="${tom(x, i)}">${icone(x, i)}</i></div>`).join("")}</div>${opcoes(x, true)}${x.nota ? `<p class="nota">${esc(x.nota)}</p>` : ""}`;
     } else if (x.tipo === "numero") {
       a.sort((p, s) => Math.abs(p.v - x.certa) - Math.abs(s.v - x.certa));
-      m.innerHTML = `${pergunta(x)}<div class="num"><div><p>Resposta certa</p><p class="certo">${num(x.certa)}<small>${unid(x)}</small></p><p>${esc(x.nota || "")}</p></div><ol class="perto">${a.slice(0, 5).map(r => `<li><span>${esc(r.nome)}</span><span>${num(r.v)}</span><b>+${num(G.res[r.id] || 0)}</b></li>`).join("") || "<li>Ninguém respondeu.</li>"}</ol></div>`;
-    } else m.innerHTML = `${pergunta(x)}<div class="frases ${a.length > 6 ? "muitas" : ""}">${a.map((r, i) => `<p class="t${i % 4}">${esc(r.v)}<b>${esc(r.nome)}</b></p>`).join("") || "Ninguém arriscou."}</div>`;
+      m.innerHTML = `${pergunta(x)}<div class="num"><div><p>Resposta certa</p><p class="certo">${num(x.certa)}<small>${unid(x)}</small></p><p>${esc(x.nota || "")}</p></div><ol class="perto">${a.slice(0, 5).map(r => `<li>${avatar(r.av)}<span>${esc(r.nome)}</span><span>${num(r.v)}</span><b>+${num(G.res[r.id] || 0)}</b></li>`).join("") || "<li>Ninguém respondeu.</li>"}</ol></div>`;
+    } else m.innerHTML = `${pergunta(x)}<div class="frases ${a.length > 9 ? "muitas mais" : a.length > 6 ? "muitas" : ""}">${a.map((r, i) => `<div class="t${i % 4}">${avatar(r.av)}<p>${esc(r.v)}<b>${esc(r.nome)}</b></p></div>`).join("") || "Ninguém arriscou."}</div>`;
   },
   // As linhas começam na ordem antiga e trocam de lugar para a nova.
   c(x, novo) {
     const ant = tabela(true), t = tabela().slice(0, 5), pos = Object.fromEntries(ant.map((j, i) => [j.id, i])), velhos = Object.fromEntries(ant.map(j => [j.id, j.pts]));
-    m.innerHTML = `<h1 class="tit">Classificação</h1><ol class="placar">${t.map((j, i) => `<li data-i="${i}" data-de="${velhos[j.id]}" data-a="${j.pts}" style="--p:${novo ? Math.min(pos[j.id], 5) : i}" class="${novo && pos[j.id] > 4 ? "longe" : ""}"><em>${j.lugar}</em><span>${esc(j.nome)}</span>${j.sg >= 3 ? `<small>🔥 ${j.sg} seguidas</small>` : ""}<b>${num(novo ? velhos[j.id] : j.pts)}</b></li>`).join("")}</ol>`;
+    m.innerHTML = `<h1 class="tit">Classificação</h1><ol class="placar">${t.map((j, i) => `<li data-i="${i}" data-de="${velhos[j.id]}" data-a="${j.pts}" style="--p:${novo ? Math.min(pos[j.id], 5) : i}" class="${novo && pos[j.id] > 4 ? "longe" : ""}"><em>${j.lugar}</em>${avatar(j.av)}<span>${esc(j.nome)}</span>${j.sg >= 3 ? `<small>🔥 ${j.sg} seguidas</small>` : ""}<b>${num(novo ? velhos[j.id] : j.pts)}</b></li>`).join("")}</ol>`;
     if (!novo) return;
     const li = [...m.querySelectorAll(".placar li")];
     setTimeout(() => {
-      if (!li[0] || !li[0].isConnected) return; Som.sobe(); const t0 = performance.now();
-      li.forEach(l => { l.style.setProperty("--p", l.dataset.i); l.classList.remove("longe"); });
-      (function conta(t) { const f = Math.min(1, Math.max(0, (t - t0) / 900)); li.forEach(l => { const de = +l.dataset.de, a = +l.dataset.a; l.querySelector("b").textContent = num(Math.round(de + (a - de) * f)); }); if (f < 1) requestAnimationFrame(conta); })(t0);
+      if (!li[0] || !li[0].isConnected) return; Som.sobe();
+      li.forEach(l => { l.style.setProperty("--p", l.dataset.i); l.classList.remove("longe"); subir(l.querySelector("b"), +l.dataset.de, +l.dataset.a, 1000); });
     }, 900);
   },
   podio(x, novo) { podio(novo); },
@@ -142,12 +141,12 @@ const ECRAS = {
 let relogios = [];
 function podio(animar) {
   const t = tabela(), quando = [6.4, 3.6, 1.2];
-  const p = (i, h) => t[i] ? `<div class="${animar ? "sobe" : ""}" style="--q:${quando[i]}s"><b>${esc(t[i].nome)}</b><span>${num(t[i].pts)}</span><p class="${["t1", "t0", "t2"][i]}" style="height:${h}%">${["🥇", "🥈", "🥉"][i]}</p></div>` : "<div></div>";
-  m.innerHTML = `<h1 class="tit">${animar ? "E quem ganhou foi…" : `Feliz 2027, ${esc(t[0] ? t[0].nome : "malta")}!`}</h1><div class="final ${t.length > 3 ? "" : "tres"}"><div class="podio">${p(1, 46)}${p(0, 62)}${p(2, 34)}</div>${t.length > 3 ? `<ol class="${animar ? "esconde" : ""}">${t.slice(3, 11).map(j => `<li><span>${j.lugar}. ${esc(j.nome)}</span><span>${num(j.pts)}</span></li>`).join("")}</ol>` : ""}</div>`;
+  const p = (i, h) => t[i] ? `<div class="${animar ? "sobe" : ""}" style="--q:${quando[i]}s">${i ? "" : desenho("👑", "coroa")}${avatar(t[i].av)}<b>${esc(t[i].nome)}</b><p class="m${i}" style="height:${h}%"><strong>${t[i].lugar}</strong><span>${num(t[i].pts)}</span></p></div>` : "<div></div>";
+  m.innerHTML = `<h1 class="tit">${animar ? "E quem ganhou foi…" : `Feliz 2027, ${esc(t[0] ? t[0].nome : "malta")}!`}</h1><div class="final ${t.length > 3 ? "" : "tres"}"><div class="podio">${p(1, 40)}${p(0, 54)}${p(2, 28)}</div>${t.length > 3 ? `<ol class="${animar ? "esconde" : ""}">${t.slice(3, 11).map(j => `<li><em>${j.lugar}</em>${avatar(j.av)}<span>${esc(j.nome)}</span><span>${num(j.pts)}</span></li>`).join("")}</ol>` : ""}</div>`;
   if (!animar) return;
   const em = (s, f) => relogios.push(setTimeout(f, s * 1000));
   [2, 1].forEach(i => t[i] && em(quando[i], () => Som.degrau(2 - i))); em(4.6, () => Som.rufo(1.8));
-  em(quando[0], () => { Som.fanfarra(); confetes(); });
+  em(quando[0], () => { Som.fanfarra(); Fogo.confetes(); Fogo.ritmo(500); });
 }
 function desenhar(novo) {
   relogios.forEach(clearTimeout); relogios = [];
@@ -156,29 +155,18 @@ function desenhar(novo) {
   $("#guarda").hidden = G.fase !== "fim";
   const av = $("#av"); av.hidden = G.fase === "fim"; av.disabled = G.fase === "lobby" && !n;
   av.textContent = { lobby: "Começar", ronda: "Vamos a isso", l: "Saltar", p: "Acabar já", r: semPontos(x) ? ultima() ? "Ver o pódio" : "Seguinte" : "Classificação", c: ultima() ? "Ver o pódio" : "Seguinte", podio: "Saltar" }[G.fase] || "";
-  m.className = "f-" + G.fase; ECRAS[G.fase](x, novo);
-  Som.musica({ lobby: "sala", ronda: "sala", p: "pergunta", fim: "sala" }[G.fase] || null);
-}
-
-// Confetes do vencedor
-function confetes() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const c = $("#festa"), g = c.getContext("2d"), W = c.width = innerWidth, H = c.height = innerHeight, cores = ["#c9a7f5", "#f2c14e", "#ff8a70", "#86cdf0", "#f8efd8"], t0 = performance.now();
-  const ps = Array.from({ length: 220 }, (_, i) => ({ x: i % 2 ? 0 : W, y: H * .75, vx: (i % 2 ? 1 : -1) * W * (.15 + Math.random() * .75), vy: -H * (.7 + Math.random() * .9), r: Math.random() * 6, s: H * (.008 + Math.random() * .012), c: cores[i % 5] }));
-  let ant = t0;
-  requestAnimationFrame(function passo(t) {
-    const d = Math.min(.05, Math.max(0, (t - ant) / 1000)); ant = t; g.clearRect(0, 0, W, H); if (t - t0 > 7000) return;
-    for (const p of ps) { p.vy += H * .9 * d; p.vx *= 1 - .9 * d; p.vy = Math.min(p.vy, H * .32); p.x += p.vx * d; p.y += p.vy * d; p.r += 5 * d; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 2 * Math.cos(p.r * 1.7), p.s, p.s * Math.cos(p.r * 1.7)); g.restore(); }
-    requestAnimationFrame(passo);
-  });
+  const pintar = () => { document.body.dataset.fase = G.fase; m.className = "f-" + G.fase; ECRAS[G.fase](q(), novo); };
+  novo && document.startViewTransition && !document.hidden ? document.startViewTransition(pintar) : pintar();
+  Som.musica({ lobby: "sala", ronda: "sala", l: "leitura", p: "pergunta", c: "placar", fim: "sala" }[G.fase] || null); Fogo.ritmo({ lobby: 2200, ronda: 2200, l: 3500, p: 5000, r: 3500, c: 2600, fim: 900 }[G.fase] || 0);
 }
 
 // Relógio
 let ultS = -1;
 setInterval(() => {
-  if (!["l", "p", "podio"].includes(G.fase)) return;
+  if (!["l", "p", "r", "podio"].includes(G.fase)) return;
   const f = Math.max(0, G.fim - Date.now()), s = Math.ceil(f / 1000);
   if (G.fase === "l") { const b = $("#b"); if (b) b.style.transform = `scaleX(${1 - f / LER})`; if (!f) ir("p"); return; }
+  if (G.fase === "r") { if (!f && !semPontos(q())) ir("c"); return; }
   if (G.fase === "podio") { if (!f) ir("fim"); return; }
   const e = $("#rel"); if (e) { e.textContent = s; e.style.setProperty("--f", f / DUR[q().tipo]); e.classList.toggle("pouco", s <= 5); }
   if (s !== ultS) { ultS = s; if (s > 0 && s <= 5) Som.tique(); }
@@ -188,11 +176,16 @@ setInterval(emitir, 2000);
 const estado = () => $("#rede").textContent = ligados ? `Ligação: ${ligados} de 3` : "A ligar… precisa de internet";
 function ligar() { if (rede) rede.fechar(); ligados = 0; estado(); rede = Rede(G.cod, "tv", receber, n => { ligados = n; estado(); emitir(); }); }
 
-document.addEventListener("pointerdown", () => Som.acordar());
+// O browser só deixa tocar música depois do primeiro clique na página
+let mudo = true, primeira = false;
+const rotulo = () => { const b = $("#som"); b.textContent = mudo ? "🎵 Ligar música" : Som.ligado() ? "Música ligada" : "Música desligada"; b.classList.toggle("chama", mudo); };
+function acordar() { Som.acordar(); if (mudo) { mudo = false; primeira = true; rotulo(); } else primeira = false; }
+document.addEventListener("pointerdown", acordar); Som.pronto(() => { mudo = false; rotulo(); }); rotulo();
 $("#av").onclick = e => { avancar(); e.target.blur(); };
-document.addEventListener("keydown", e => { if (e.repeat || e.target.tagName === "BUTTON") return; if (e.code === "Space" || e.code === "ArrowRight") { e.preventDefault(); Som.acordar(); avancar(); } });
-$("#som").onclick = e => { e.target.textContent = Som.alternar() ? "Música ligada" : "Música desligada"; };
+document.addEventListener("keydown", e => { if (e.repeat || e.target.tagName === "BUTTON") return; if (e.code === "Space" || e.code === "ArrowRight") { e.preventDefault(); acordar(); avancar(); } });
+$("#som").onclick = () => { if (primeira) return; Som.alternar(); rotulo(); };
 $("#ecra").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 let conf = 0; $("#novo").onclick = e => { const b = e.target; if (G.fase !== "lobby" && !conf) { b.textContent = "Clica outra vez para apagar"; conf = setTimeout(() => { conf = 0; b.textContent = "Novo jogo"; }, 3000); return; } clearTimeout(conf); conf = 0; b.textContent = "Novo jogo"; G = novoJogo(); guardar(); desenhar(); ligar(); };
 $("#guarda").onclick = () => { let s = "Previsões para 2027\n"; QS.forEach((x, i) => { if (!semPontos(x)) return; s += `\n${x.texto}\n`; for (const [id, v] of Object.entries(G.ans[i] || {})) if (G.js[id]) s += `- ${G.js[id].nome}: ${x.opcoes ? x.opcoes[v.v] : v.v}\n`; }); s += "\nClassificação\n" + tabela().map(j => `${j.lugar}. ${j.nome}: ${j.pts}`).join("\n") + "\n"; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([s], { type: "text/plain" })); a.download = "previsoes-2027.txt"; a.click(); };
+QS.forEach(x => { const d = document.createElement("div"); d.innerHTML = figura(x.imagem); });
 ecraAceso(); desenhar(); ligar();
