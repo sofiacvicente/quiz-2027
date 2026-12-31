@@ -35,7 +35,7 @@ function emitir() {
   if (G.fase !== "lobby") {
     const a = respostas(), t = tabela(), velha = {}; if (G.fase === "c") tabela(true).forEach(j => velha[j.id] = j.lugar);
     if (G.fase === "podio") d.prox = Math.min(t.length, G.rev);
-    d.res = {}; if (G.fase === "c") d.top = t.slice(0, 5).map(j => ({ id: j.id, nome: j.nome, av: j.av, pts: j.pts, l: j.lugar }));
+    d.res = {}; if (G.fase === "c" || G.fase === "fim") d.top = t.slice(0, G.fase === "c" ? 5 : 80).map(j => ({ id: j.id, nome: j.nome, av: j.av, pts: j.pts, l: j.lugar }));
     t.forEach((j, i) => {
       const o = d.res[j.id] = { pts: j.pts, sg: j.sg || 0 };
       if (G.fase === "r") Object.assign(o, { g: G.res[j.id] || 0, sa: j.sa || 0, resp: a[j.id] ? 1 : 0, v: a[j.id] ? a[j.id].v : null });
@@ -140,23 +140,30 @@ const ECRAS = {
       li.forEach(l => { l.style.setProperty("--p", l.dataset.i); l.classList.remove("longe"); subir(l.querySelector("b"), +l.dataset.de, +l.dataset.a, 1000); });
     }, 900);
   },
-  podio() { podio(true); },
-  fim() { podio(false); }
+  podio() { podio(); },
+  // Classificação de toda a gente, em mais ou menos colunas conforme quantos são
+  fim() {
+    const t = tabela(), n = t.length, col = n <= 6 ? 1 : n <= 14 ? 2 : n <= 27 ? 3 : n <= 48 ? 4 : 5;
+    m.innerHTML = `<h1 class="tit">${parabens(t)}</h1><ol class="todos c${col}" style="--c:${col};--l:${Math.max(1, Math.ceil(n / col))}">${t.map((j, i) => `<li class="${j.lugar <= 3 ? "m" + (j.lugar - 1) : ""}" style="--n:${Math.min(i, 24)}"><em>${j.lugar}</em>${avatar(j.av)}<span>${esc(j.nome)}</span><b>${num(j.pts)}</b></li>`).join("")}</ol>`;
+  }
 };
 let relogios = [];
 // Pódio, um lugar de cada vez: foco no degrau, rufo, silhuetas e só depois o nome.
 // G.rev é o último lugar já mostrado (3 = ainda nenhum, 0 = o vencedor).
 const SUSPENSE = [7000, 4600, 3800];
 let vez = null;
-const vencedores = t => t.filter(j => j.lugar === 1).slice(0, 3).map(j => esc(j.nome)).join(" e ") || "malta";
-function podio(vivo) {
-  const t = tabela(), altura = [54, 40, 28];
+// "Sofia ganhou! Feliz 2027 a todos!", com os nomes todos se houver empate
+function parabens(t) {
+  const v = t.filter(j => j.lugar === 1).slice(0, 3).map(j => j.nome), nomes = v.length > 2 ? `${v[0]}, ${v[1]} e ${v[2]}` : v.join(" e ");
+  return `${nomes ? `<span class="${nomes.length > 22 ? "longo" : ""}">${esc(nomes)} ${v.length > 1 ? "ganharam" : "ganhou"}!</span>` : ""}<small>Feliz 2027 a todos!</small>`;
+}
+function podio() {
+  const t = tabela(), altura = [52, 39, 30];
   const degrau = i => {
-    if (!t[i]) return "<div></div>"; const visto = !vivo || i >= G.rev;
+    if (!t[i]) return "<div></div>"; const visto = i >= G.rev;
     return `<div class="lugar ${visto ? "" : "tapado"}" data-i="${i}"><i class="foco"></i>${i ? "" : desenho("👑", "coroa")}<div class="cara">${avatar(visto ? t[i].av : 0)}</div><b>${visto ? esc(t[i].nome) : "???"}</b><p class="m${i}" style="--h:${altura[i]}%"><strong>${t[i].lugar}</strong><span>${num(t[i].pts)}</span></p></div>`;
   };
-  m.innerHTML = `<h1 class="tit">${vivo && G.rev ? "E agora, o pódio…" : `Feliz 2027, ${vencedores(t)}!`}</h1><div class="final ${t.length > 3 && !vivo ? "" : "tres"}"><div class="podio">${degrau(1)}${degrau(0)}${degrau(2)}</div>${t.length > 3 && !vivo ? `<ol>${t.slice(3, 11).map(j => `<li><em>${j.lugar}</em>${avatar(j.av)}<span>${esc(j.nome)}</span><span>${num(j.pts)}</span></li>`).join("")}</ol>` : ""}</div>`;
-  if (!vivo) return;
+  m.innerHTML = `<h1 class="tit">${G.rev ? "E agora, o pódio…" : parabens(t)}</h1><div class="podio">${degrau(1)}${degrau(0)}${degrau(2)}</div>`;
   vez = { i: Math.min(t.length, G.rev), pausa: true }; $("#av").textContent = "Continuar";
   relogios.push(setTimeout(proximoLugar, 1400));
 }
@@ -177,12 +184,15 @@ function proximoLugar() {
 }
 function mostrarLugar() {
   relogios.forEach(clearTimeout); relogios = []; if (!vez || vez.pausa) return;
-  const { i } = vez, t = tabela(), j = t[i], el = m.querySelector(`[data-i="${i}"]`); vez = { i, pausa: true }; $("#av").textContent = i ? "Continuar" : t.length > 3 ? "Ver todos" : "Terminar";
-  Som.calar(); document.body.classList.remove("luzes"); el.style.setProperty("--s", "160ms"); el.querySelector(".cara").innerHTML = avatar(j.av); el.querySelector("b").textContent = j.nome;
+  const { i } = vez, t = tabela(), j = t[i], el = m.querySelector(`[data-i="${i}"]`); vez = { i, pausa: true }; $("#av").textContent = i ? "Continuar" : "Ver classificação";
+  Som.calar(); document.body.classList.remove("luzes"); 
+  // o degrau sobe logo até ao topo, mesmo que alguém tenha acelerado
+  const p = el.querySelector("p"), agora = p.offsetHeight; p.style.transition = "none"; p.style.height = agora + "px"; void p.offsetHeight; p.style.transition = "height .3s cubic-bezier(.2,.9,.3,1.1)"; p.style.height = "var(--h)";
+  el.querySelector(".cara").innerHTML = avatar(j.av); el.querySelector("b").textContent = j.nome;
   el.classList.remove("tapado", "agora"); el.classList.add("revelado"); subir(el.querySelector("p span"), 0, j.pts, 900);
-  if (i) { Som.degrau(2 - i); Fogo.rebentar(); Fogo.rebentar(); } else { m.querySelector(".tit").innerHTML = `Feliz 2027, ${vencedores(t)}!`; Som.fanfarra(); Fogo.confetes(); Fogo.ritmo(500); }
+  if (i) { Som.degrau(2 - i); Fogo.rebentar(); Fogo.rebentar(); } else { m.querySelector(".tit").innerHTML = parabens(t); Som.fanfarra(); Fogo.confetes(); Fogo.ritmo(500); }
   G.rev = i; guardar(); emitir();
-  relogios.push(setTimeout(proximoLugar, i ? 2800 : 6000));
+  relogios.push(setTimeout(proximoLugar, i ? 2800 : 8000));
 }
 function desenhar(novo) {
   cena($(".cidade"), Object.values(G.js).slice(-8).map(j => j.av || 0));

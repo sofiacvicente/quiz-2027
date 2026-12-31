@@ -55,13 +55,19 @@ function desenhar(d, r) {
   if (d.fase === "c") return pontuacoes(d, r);
   if (d.fase === "podio" && !(r && r.l)) return +d.prox ? msg(+d.prox === 1 ? "Quem ganhou?" : `Quem ficou em ${num(d.prox)}.º?`, "Olha para a TV", avatar(av)) : msg("Já há vencedor!", "O teu lugar aparece já a seguir.", avatar(av));
   if ((d.fase === "podio" || d.fase === "fim") && !anunciado) { anunciado = true; Toque.fim(r ? +r.l : 9); if (navigator.vibrate) navigator.vibrate([90, 60, 90, 60, 200]); }
-  if (d.fase === "podio" || d.fase === "fim") return msg(r ? `${num(r.l)}.º lugar` : "Fim do jogo", r ? `Acabaste com ${num(r.pts)} pontos. Bom ano!` : "Bom ano!", (r && r.l === 1 ? desenho("👑", "coroa") : "") + avatar(av));
+  if (d.fase === "fim") return final(d, r);
+  if (d.fase === "podio") return msg(r ? `${num(r.l)}.º lugar` : "Fim do jogo", r ? `Acabaste com ${num(r.pts)} pontos. Bom ano!` : "Bom ano!", (r && r.l === 1 ? desenho("👑", "coroa") : "") + avatar(av));
 }
 
+const linha = j => `<li class="${j.id === id ? "eu" : ""}"><em>${num(j.l)}</em>${avatar(j.av)}<span>${esc(j.nome)}</span><b>${num(j.pts)}</b></li>`;
+// Fim do jogo: o teu lugar e a classificação de toda a gente
+function final(d, r) {
+  const t = Array.isArray(d.top) ? d.top : [];
+  m.className = "pontos-lista todos-lista"; m.innerHTML = `<div class="meu">${r && r.l === 1 ? desenho("👑", "coroa") : ""}${avatar(av)}</div><h1>${r ? `${num(r.l)}.º lugar` : "Fim do jogo"}</h1><p>${r ? `Acabaste com ${num(r.pts)} pontos. ` : ""}Feliz 2027!</p><ol>${t.map(linha).join("")}</ol>`;
+}
 // Classificação: os cinco primeiros e a tua linha, se não estiveres lá
 function pontuacoes(d, r) {
   const t = Array.isArray(d.top) ? d.top.slice(0, 5) : [], sobe = r ? r.era - r.l : 0;
-  const linha = j => `<li class="${j.id === id ? "eu" : ""}"><em>${num(j.l)}</em>${avatar(j.av)}<span>${esc(j.nome)}</span><b>${num(j.pts)}</b></li>`;
   const fora = r && !t.some(j => j.id === id) ? `<li class="salto">…</li>${linha({ id, av, nome, pts: r.pts, l: r.l })}` : "";
   const onde = !r ? "" : distancia(r);
   m.className = "pontos-lista"; m.innerHTML = `<h1>Pontuações</h1><ol>${t.map(linha).join("")}${fora}</ol><p>${onde}${r && r.pts && sobe > 0 ? ` <b>▲ Subiste ${num(sobe)} ${sobe === 1 ? "lugar" : "lugares"}</b>` : ""}</p>`;
