@@ -161,12 +161,12 @@ blockquote{background:var(--branco);color:var(--noite);border-radius:12px;paddin
 .tv main{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.3);justify-content:center}
 .tv header,.tv footer{display:flex;justify-content:space-between;align-items:center;gap:2em;flex:none}
 .tv header:not(:has(span:not(:empty))){display:none}
-.tv footer button{padding:.5em 1.1em;font-size:.82em}
+.tv footer button{padding:.55em .75em;font-size:.62em;white-space:nowrap}#rede{white-space:nowrap}.tv footer{gap:1em}
 .sec.chama{background:var(--branco);color:var(--noite);animation:bate 1.6s infinite}
 .sec{background:#0a1048ec}.sec:hover{background:var(--noite)}
-.tv footer .pri{font-size:1.25em;padding:.42em 1.5em;box-shadow:0 .22em 0 var(--sol2)}
-.tv footer div{display:flex;gap:.6em;align-items:center}
-#rede{font-size:.78em;font-weight:800;background:#0a1048ec;border-radius:99px;padding:.3em 1em}
+.tv footer .pri{font-size:1.12em;padding:.42em 1.2em;box-shadow:0 .22em 0 var(--sol2)}
+.tv footer div{display:flex;gap:.35em;align-items:center}.tv footer div:last-child{gap:.7em}
+#rede{font-size:.62em;font-weight:800;background:#0a1048ec;border-radius:99px;padding:.3em 1em}
 .av{object-fit:contain;flex:none}
 /* sala de espera */
 .sala{display:flex;gap:0;justify-content:center;align-items:stretch;background:var(--branco);color:var(--noite);border-radius:calc(var(--u)*1.4);align-self:center;box-shadow:0 calc(var(--u)*.7) 0 #0a104866}

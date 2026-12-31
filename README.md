@@ -8,3 +8,5 @@ As perguntas estão em `perguntas.js` e as da primeira versão em `perguntas-ant
 Para uma pergunta de verdadeiro ou falso, usa `tipo: "vf"` e `certa: true` ou `certa: false`.
 
 A música da TV (`som.js`) e os sons dos telemóveis (`toques.js`) são gerados no browser, sem ficheiros. O desenho de Viseu e Tondela está em `lib/cidade.svg`. As ilustrações são do Fluent Emoji da Microsoft (licença MIT) e os títulos usam a letra Lilita One (licença OFL).
+
+A música da TV é uma playlist de clássicos em domínio público, feita em `som.js`. O botão "Minhas músicas" toca ficheiros do computador em vez dela, sem os enviar para lado nenhum. Com "Só efeitos" dá para pôr música noutro sítio, por exemplo no Spotify.

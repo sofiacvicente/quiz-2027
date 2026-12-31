@@ -1,10 +1,10 @@
 // Música e efeitos da TV, feitos na hora com o Web Audio (sem ficheiros de som).
 window.Som = (() => {
-  let ac, mestre, rufo = null, musicaG, eco, sala, ruido, ligado = true, faixa = null, passo = 0, prox = 0, tensao = 0;
+  let ac, mestre, rufo = null, musicaG, eco, sala, ruido, modo = 0, faixa = null, passo = 0, prox = 0, tensao = 0;
   const VOL = 1.05, hz = n => 440 * 2 ** ((n - 69) / 12), aTocar = () => ac && ac.state === "running";
 
   function criar() {
-    ac = new AudioContext(); mestre = ac.createGain(); mestre.gain.value = ligado ? VOL : 0;
+    ac = new AudioContext(); mestre = ac.createGain(); mestre.gain.value = modo < 2 ? VOL : 0;
     const c = ac.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; c.attack.value = .003; c.release.value = .14;
     // corta os picos com suavidade, para nunca distorcer
     const w = ac.createWaveShaper(), cv = new Float32Array(2049); for (let i = 0; i < 2049; i++) cv[i] = Math.tanh((i / 1024 - 1) * 1.25) * 1.08; w.curve = cv; 
@@ -37,61 +37,93 @@ window.Som = (() => {
   const palma = (t, vol = .95) => { [0, .012, .024].forEach(x => chiado(t + x, vol * .7, .03, "bandpass", 1700, 1.2)); chiado(t + .034, vol, .16, "bandpass", 1500, .9); };
   const tarola = (t, vol) => { chiado(t, vol, .11, "highpass", 1800); nota(55, t, .07, vol * .5); };
 
-  // Cada compasso tem 16 passos. Refrão: [baixo, acorde, melodia]. 0 é silêncio.
-  const FESTA = [[41, [65, 69, 72]], [43, [67, 71, 74]], [45, [64, 69, 72]], [36, [64, 67, 72]]];
-  const REFRAO = [
-    [[84, 0, 0, 81, 0, 0, 79, 0, 81, 0, 0, 84, 0, 86, 0, 0], [83, 0, 0, 79, 0, 0, 74, 0, 79, 0, 0, 83, 0, 86, 0, 0], [84, 0, 0, 81, 0, 0, 76, 0, 81, 0, 84, 0, 88, 0, 86, 0], [84, 0, 0, 79, 0, 0, 76, 0, 79, 0, 84, 0, 0, 0, 0, 0]],
-    [[0, 0, 81, 81, 0, 84, 0, 81, 0, 0, 89, 0, 88, 0, 84, 0], [0, 0, 79, 79, 0, 83, 0, 79, 0, 0, 86, 0, 83, 0, 79, 0], [0, 0, 81, 81, 0, 84, 0, 88, 0, 0, 91, 0, 88, 0, 84, 0], [86, 0, 84, 0, 79, 0, 76, 0, 79, 0, 84, 0, 0, 0, 0, 0]]
-  ];
-  const TENSO = [[33, [69, 72, 76, 81]], [33, [69, 72, 76, 84]], [29, [65, 69, 72, 81]], [28, [64, 68, 71, 80]]];
-  // canta: 0 só a base, 1 com o refrão, 2 vai alternando
-  const festa = canta => (t, p, comp, s) => {
-    const [b, ac3] = FESTA[comp % 4], j = p % 2 ? s * .1 : 0, parte = Math.floor(comp / 4) % 4, fim = comp % 8 === 7;
+  // Playlist: músicas conhecidas em domínio público, em versão de festa. Cada música é [nome, acordes (dois por compasso), melodia].
+  // Na melodia, "C5.4" é a nota e quantos passos dura; "-" é silêncio. Um compasso tem 16 passos.
+  const LISTA = [
+    ["Can-Can", "C G C C G G C G", "C5.8 D5.2 F5.2 E5.2 D5.2 G5.4 G5.4 G5.2 A5.2 E5.2 F5.2 D5.4 D5.4 D5.2 F5.2 E5.2 D5.2 C5.2 C6.2 B5.2 A5.2 G5.2 F5.2 E5.2 D5.2"],
+    ["Marcha Turca", "Am Am Am Am Em Em Em Em", "C5.4 D5.1 C5.1 B4.1 C5.1 E5.4 F5.1 E5.1 D#5.1 E5.1 B5.1 A5.1 G#5.1 A5.1 B5.1 A5.1 G#5.1 A5.1 C6.4 A5.2 C6.2 B5.2 A5.2 G5.2 A5.2 B5.2 A5.2 G5.2 A5.2 B5.2 A5.2 G5.2 F#5.2 E5.4 B4.1 A4.1 G#4.1 A4.1"],
+    ["Hino da Alegria", "C C G G C C C G C C G G C C G C G C G C G E Am G C C G G C C G C", "E5.4 E5.4 F5.4 G5.4 G5.4 F5.4 E5.4 D5.4 C5.4 C5.4 D5.4 E5.4 E5.6 D5.2 D5.8 E5.4 E5.4 F5.4 G5.4 G5.4 F5.4 E5.4 D5.4 C5.4 C5.4 D5.4 E5.4 D5.6 C5.2 C5.8 D5.4 D5.4 E5.4 C5.4 D5.4 E5.2 F5.2 E5.4 C5.4 D5.4 E5.2 F5.2 E5.4 D5.4 C5.4 D5.4 G4.8 E5.4 E5.4 F5.4 G5.4 G5.4 F5.4 E5.4 D5.4 C5.4 C5.4 D5.4 E5.4 D5.6 C5.2 C5.8"],
+    ["Guilherme Tell", "C C C G C C G C", "G5.2 G5.1 G5.1 G5.2 G5.1 G5.1 C6.2 D6.2 E6.2 G5.1 G5.1 G5.2 G5.1 G5.1 C6.2 E6.1 E6.1 D6.2 B5.2 G5.2 G5.1 G5.1 G5.2 G5.1 G5.1 G5.2 G5.1 G5.1 C6.2 D6.2 E6.2 C6.1 E6.1 G6.5 F6.1 E6.1 D6.1 C6.2 E6.2 C6.2 G5.1 G5.1"],
+    ["Na Gruta do Rei da Montanha", "Am Am B Bb Am Am C C Am Am B Bb Am Am C C E E E E E E E E", "A4.2 B4.2 C5.2 D5.2 E5.2 C5.2 E5.4 D#5.2 B4.2 D#5.4 D5.2 Bb4.2 D5.4 A4.2 B4.2 C5.2 D5.2 E5.2 C5.2 E5.2 A5.2 G5.2 E5.2 C5.2 E5.2 G5.8 A4.2 B4.2 C5.2 D5.2 E5.2 C5.2 E5.4 D#5.2 B4.2 D#5.4 D5.2 Bb4.2 D5.4 A4.2 B4.2 C5.2 D5.2 E5.2 C5.2 E5.2 A5.2 G5.2 E5.2 C5.2 E5.2 G5.8 E5.2 F#5.2 G#5.2 A5.2 B5.2 G#5.2 B5.4 C6.2 G#5.2 C6.4 B5.2 G#5.2 B5.4 E5.2 F#5.2 G#5.2 A5.2 B5.2 G#5.2 B5.4 C6.2 G#5.2 C6.4 B5.8"],
+    ["Korobeiniki", "E E Am Am E E Am Am Dm Dm C C E E Am Am", "E5.4 B4.2 C5.2 D5.4 C5.2 B4.2 A4.4 A4.2 C5.2 E5.4 D5.2 C5.2 B4.6 C5.2 D5.4 E5.4 C5.4 A4.4 A4.8 D5.6 F5.2 A5.4 G5.2 F5.2 E5.6 C5.2 E5.4 D5.2 C5.2 B4.4 B4.2 C5.2 D5.4 E5.4 C5.4 A4.4 A4.8"],
+    ["Toreador", "F F F F C F Dm C", "C6.4 D6.3 C6.1 A5.4 A5.4 A5.3 G5.1 A5.3 Bb5.1 A5.8 Bb5.4 G5.3 C6.1 A5.8 F5.4 D5.3 G5.1 C5.8"],
+    ["Quinta Sinfonia", "Cm Cm G G Cm Cm Cm Cm G G G G Cm Cm Cm G", "-.2 G5.2 G5.2 G5.2 Eb5.8 -.2 F5.2 F5.2 F5.2 D5.8 G5.2 G5.2 G5.2 Eb5.2 Ab5.2 Ab5.2 Ab5.2 G5.2 Eb6.2 Eb6.2 Eb6.2 C6.10 G5.2 G5.2 G5.2 D5.2 Ab5.2 Ab5.2 Ab5.2 G5.2 F6.2 F6.2 F6.2 D6.10 G6.2 G6.2 F6.2 Eb6.2 G6.2 G6.2 F6.2 Eb6.2 C6.8 G5.8"],
+    ["Pequena Serenata Noturna", "C C C C G G G G", "C5.4 -.2 G4.2 C5.4 -.2 G4.2 C5.2 G4.2 C5.2 E5.2 G5.8 F5.4 -.2 D5.2 F5.4 -.2 D5.2 F5.2 D5.2 B4.2 D5.2 G4.8"],
+    ["Oh! Susana", "C C C C C C G G C C C C C G C C F F F F C C G G C C C C C G C C", "E5.4 G5.4 G5.6 A5.2 G5.4 E5.4 C5.6 D5.2 E5.4 E5.4 D5.4 C5.4 D5.12 C5.2 D5.2 E5.4 G5.4 G5.6 A5.2 G5.4 E5.4 C5.6 D5.2 E5.4 E5.4 D5.4 D5.4 C5.16 F5.8 F5.8 A5.4 A5.8 A5.4 G5.4 G5.4 E5.4 C5.4 D5.12 C5.2 D5.2 E5.4 G5.4 G5.6 A5.2 G5.4 E5.4 C5.6 D5.2 E5.4 E5.4 D5.4 D5.4 C5.12 C5.2 D5.2"],
+    ["Lago dos Cisnes", "Am Am Am Am Am F Am E", "E5.8 A4.2 B4.2 C5.2 D5.2 E5.6 C5.2 E5.6 C5.2 E5.6 A4.2 C5.2 A4.2 F4.2 C5.2 A4.10 D5.2 C5.2 B4.2"],
+    ["When the Saints", "C C C C C C C C C C C C Am Am G G C C C C C C F F F F C C G G C C", "-.4 C5.4 E5.4 F5.4 G5.16 -.4 C5.4 E5.4 F5.4 G5.16 -.4 C5.4 E5.4 F5.4 G5.8 E5.8 C5.8 E5.8 D5.16 -.4 E5.4 E5.4 D5.4 C5.12 C5.4 E5.8 G5.8 G5.4 F5.12 -.8 E5.4 F5.4 G5.8 E5.8 C5.8 D5.8 C5.16"],
+    // a última fica para a classificação final
+    ["Auld Lang Syne", "F F C C F F Bb Bb F F C C Bb C F F F F C C F F Bb Bb F F C C Bb C F F", "F5.6 F5.2 F5.4 A5.4 G5.6 F5.2 G5.4 A5.4 F5.6 F5.2 A5.4 C6.4 D6.12 D6.4 C6.6 A5.2 A5.4 F5.4 G5.6 F5.2 G5.4 A5.4 F5.6 D5.2 D5.4 C5.4 F5.12 D6.4 C6.6 A5.2 A5.4 F5.4 G5.6 F5.2 G5.4 D6.4 C6.6 A5.2 A5.4 C6.4 D6.12 D6.4 C6.6 A5.2 A5.4 F5.4 G5.6 F5.2 G5.4 A5.4 F5.6 D5.2 D5.4 C5.4 F5.12 C5.4"]
+  ].map(([nome, ac3, mel]) => {
+    const tom = x => ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[x[0]] + (x[1] === "#" ? 1 : x[1] === "b" ? -1 : 0), passos = [];
+    mel.split(" ").forEach(x => { const [n, d] = x.split("."); passos.push(n === "-" ? 0 : [tom(n) + 12 * (+n.slice(-1) + 1), +d]); for (let i = 1; i < d; i++) passos.push(0); });
+    return { nome, passos, acordes: ac3.split(" ").map(x => { const r = tom(x); return [36 + r, [0, x.endsWith("m") ? 3 : 4, 7].map(i => { const n = 60 + r + i; return n > 74 ? n - 12 : n; })]; }) };
+  });
+  const FIM = LISTA.length - 1;
+  let tema = Math.floor(Math.random() * FIM), desde = 0;
+  function passar() { tema = (tema + 1) % FIM; desde = passo = 0; if (ac) prox = ac.currentTime + .06; }
+  const TENSO = [69, 72, 76, 81];
+  // força: 0 mais calmo, 1 normal. Ao fim de uns 30 segundos passa à música seguinte.
+  const festa = (forca, final) => (t, p, comp, s) => {
+    let m = final ? LISTA[FIM] : LISTA[tema], c = comp - desde; const n = m.passos.length / 16;
+    if (!final && p === 0 && c >= 16 && c % n === 0) { tema = (tema + 1) % FIM; desde = comp; c = 0; m = LISTA[tema]; }
+    const volta = Math.floor(c / (m.passos.length / 16)), cc = c % (m.passos.length / 16), [b, ac3] = m.acordes[cc * 2 + (p > 7 ? 1 : 0)], k = tensao, fim = c % 8 === 7;
     if (p % 4 === 0 && !(fim && p === 12)) bombo(t);
     if (p === 4 || p === 12) palma(t);
-    if (p % 4 === 2) prato(t, .5, .13, 6000); prato(t + j, p % 2 ? .14 : .22, .04, 8000);
-    if ([2, 3, 6, 7, 10, 13, 14].includes(p)) baixo(b + (p === 7 || p === 14 ? 12 : 0), t + j, s * 1.5, .3, 1500);
-    if ([0, 3, 6, 10, 13].includes(p)) acorde(ac3, t + j, p === 0 ? .3 : .2, .2, 6500);
-    if (canta === 1 || canta === 2 && parte) { const n = REFRAO[parte === 2 ? 1 : 0][comp % 4][p]; if (n) { voz(n, t + j, .24, .3); if (parte === 3) voz(n - 12, t + j, .2, .12); } }
-    if (fim && p >= 8) tarola(t, .25 + .06 * (p - 8));
+    if (p % 4 === 2) prato(t, .5, .13, 6000); prato(t, p % 2 ? .14 : .22, .04, 8000);
+    if (p % 4) baixo(b + (p % 4 === 3 ? 12 : 0), t, s * 1.3, .28, 1300 + 900 * k);
+    if ([2, 6, 10, 14].includes(p)) acorde(ac3, t, .2, .15 + .06 * forca, 5200);
+    const x = m.passos[cc * 16 + p];
+    if (x) { const d = Math.max(.2, x[1] * s * 1.15); voz(x[0], t, d, forca ? .36 : .24); if (forca && volta % 2) voz(x[0] - 12, t, d, .15); }
+    if (fim && p >= 12) tarola(t, .3 + .08 * (p - 12));
+    if (k > .75 && p % 2 === 0) tarola(t, .2 + .4 * (k - .75) * 4);
   };
   const FAIXAS = {
-    sala: { bpm: 128, toca: festa(2) },
-    base: { bpm: 128, grupo: 1, toca: festa(0) },
-    placar: { bpm: 128, grupo: 1, toca: festa(1) },
+    sala: { grupo: 1, toca: festa(1) }, base: { grupo: 1, toca: festa(0) }, placar: { grupo: 1, toca: festa(1) }, pergunta: { grupo: 1, toca: festa(1) },
+    fim: { toca: festa(1, true) },
     // subida até às opções aparecerem
-    leitura: { bpm: 136, toca(t, p, comp, s) {
-      const k = Math.min(1, (comp * 16 + p) / 44); if (p % (k < .5 ? 4 : k < .8 ? 2 : 1) === 0) tarola(t, .2 + .5 * k);
-      chiado(t, .1 + .4 * k, s * 1.1, "bandpass", 500 + 6500 * k * k, 2); if (p % 2 === 0) dedilhar([69, 72, 76, 81][p / 2 % 4], t, .2 + .15 * k, 1200 + 6000 * k); if (p % 8 === 0) baixo(33, t, .5, .32, 500);
-    } },
-    // quanto menos tempo falta, mais cheia fica
-    pergunta: { bpm: 136, toca(t, p, comp, s) {
-      const [b, tr] = TENSO[comp % 4], k = tensao;
-      if (p % 4 === 0) bombo(t); if (k > .3 && (p === 4 || p === 12)) palma(t, .85);
-      if (p % 4 === 2) prato(t, .45, .11, 6000); prato(t, p % 2 ? .13 : .2, .035, 8000);
-      if (p % 4) baixo(b + (p % 4 === 3 ? 12 : 0), t, s * 1.2, .28, 1100 + 1500 * k);
-      dedilhar(tr[[0, 1, 2, 3, 2, 1, 2, 3][p % 8]], t, .26 + .12 * k, 2200 + 6000 * k);
-      if (k > .5 && [0, 6, 12].includes(p)) acorde(tr.slice(0, 3), t, .2, .16, 3500 + 3500 * k);
-      if (k > .75 && p % 2 === 0) tarola(t, .2 + .4 * (k - .75) * 4);
+    leitura: { toca(t, p, comp, s) {
+      const k = Math.min(1, (comp * 16 + p) / 42); if (p % (k < .5 ? 4 : k < .8 ? 2 : 1) === 0) tarola(t, .2 + .5 * k);
+      chiado(t, .1 + .4 * k, s * 1.1, "bandpass", 500 + 6500 * k * k, 2); if (p % 2 === 0) dedilhar(TENSO[p / 2 % 4], t, .2 + .15 * k, 1200 + 6000 * k); if (p % 8 === 0) baixo(33, t, .5, .32, 500);
     } }
   };
+
+  // Músicas escolhidas no computador: tocam em vez da playlist e não saem dali
+  let minhas = [], qual = 0, leitor = null, leitorG = null;
+  function porMinha() { leitor.src = minhas[qual]; leitor.load(); leitor.play().catch(() => {}); }
+  function acertar() {
+    if (!ac || !leitor) return; const v = modo || !faixa ? 0 : faixa === "leitura" ? .28 : faixa === "base" ? .5 : .75;
+    leitorG.gain.setTargetAtTime(v, ac.currentTime, .25); if (minhas.length && !modo) leitor.play().catch(() => {}); else leitor.pause();
+  }
+  function escolher(fs) {
+    acordar(); minhas.forEach(u => URL.revokeObjectURL(u)); minhas = [...fs].map(f => URL.createObjectURL(f)); qual = 0; let maus = 0;
+    if (!leitor) {
+      leitor = new Audio(); leitorG = ac.createGain(); leitorG.gain.value = 0; ac.createMediaElementSource(leitor).connect(leitorG).connect(ac.destination);
+      const seguinte = () => { if (minhas.length) { qual = (qual + 1) % minhas.length; porMinha(); } };
+      leitor.onended = seguinte; leitor.onplaying = () => { maus = 0; }; leitor.onerror = () => { if (++maus < minhas.length) seguinte(); };
+    }
+    if (minhas.length) porMinha(); else leitor.pause(); acertar(); return minhas.length;
+  }
   function agendar(ate) {
-    const f = FAIXAS[faixa], s = 15 / f.bpm;
+    const f = FAIXAS[faixa], s = 15 / 128;
     while (prox < ate) { f.toca(prox, passo % 16, Math.floor(passo / 16), s); passo++; prox += s; }
   }
-  setInterval(() => { if (!aTocar() || !faixa) return; if (prox < ac.currentTime) prox = ac.currentTime + .04; agendar(ac.currentTime + .25); }, 50);
+  setInterval(() => { if (!aTocar() || !faixa || modo || minhas.length) return; if (prox < ac.currentTime) prox = ac.currentTime + .04; agendar(ac.currentTime + .25); }, 50);
 
-  const efeito = f => (...a) => { if (aTocar() && ligado) f(ac.currentTime + .01, ...a); };
+  const efeito = f => (...a) => { if (aTocar() && modo < 2) f(ac.currentTime + .01, ...a); };
   return {
-    acordar, ligado: () => ligado,
+    acordar, modo: () => modo, escolher, tema: () => LISTA[faixa === "fim" ? FIM : tema].nome,
+    passar() { if (minhas.length) { qual = (qual + 1) % minhas.length; porMinha(); } else passar(); },
     // Alguns browsers deixam tocar logo sem clique; nesse caso avisa
     pronto(f) { criar(); setTimeout(() => { if (aTocar()) f(); }, 400); },
     musica(f) {
       if (f === faixa) return; const junto = f && faixa && FAIXAS[f].grupo && FAIXAS[f].grupo === FAIXAS[faixa].grupo;
-      faixa = f; tensao = 0; if (!junto) { passo = 0; if (ac) prox = ac.currentTime + .06; }
+      // cada pergunta estreia uma música
+      if (f === "pergunta") passar(); faixa = f; tensao = 0; if (!junto) { desde = passo = 0; if (ac) prox = ac.currentTime + .06; } acertar();
     },
     tensao(k) { tensao = Math.max(0, Math.min(1, k)); },
-    alternar() { ligado = !ligado; if (ac) mestre.gain.setTargetAtTime(ligado ? VOL : 0, ac.currentTime, .03); return ligado; },
+// 0 música e efeitos, 1 só efeitos, 2 sem som
+    alternar() { modo = (modo + 1) % 3; if (ac) mestre.gain.setTargetAtTime(modo < 2 ? VOL : 0, ac.currentTime, .03); if (!modo) prox = 0; acertar(); return modo; },
     entrou: efeito(t => { nota(76, t, .12, .3); nota(83, t + .07, .2, .28); }),
     tique: efeito(t => nota(88, t, .09, .2, "square")),
     fimTempo: efeito(t => { [57, 64, 69].forEach(n => nota(n, t, 1.3, .24)); prato(t, .25, .5, 3000); }),

@@ -206,7 +206,7 @@ function desenhar(novo) {
   if (novo && document.startViewTransition && !document.hidden) {
     const v = document.startViewTransition(pintar); v.ready.catch(() => {}); v.finished.catch(() => {}); setTimeout(() => v.skipTransition(), 900);
   } else pintar();
-  Som.musica({ lobby: "sala", ronda: "sala", l: "leitura", p: "pergunta", r: "base", c: "placar", fim: "placar" }[G.fase] || null); Fogo.ritmo({ lobby: 2200, ronda: 2200, l: 3500, p: 5000, r: 3500, c: 2600, fim: 900 }[G.fase] || 0);
+  Som.musica({ lobby: "sala", ronda: "sala", l: "leitura", p: "pergunta", r: "base", c: "placar", fim: "fim" }[G.fase] || null); Fogo.ritmo({ lobby: 2200, ronda: 2200, l: 3500, p: 5000, r: 3500, c: 2600, fim: 900 }[G.fase] || 0);
 }
 
 // Relógio
@@ -222,17 +222,20 @@ setInterval(() => {
   if (Date.now() > G.fim + 1200) revelar();
 }, 100);
 setInterval(emitir, 2000);
-const estado = () => $("#rede").textContent = ligados ? `Ligação: ${ligados} de 3` : "A ligar… precisa de internet";
+const estado = () => $("#rede").textContent = ligados ? "Ligado" : "A ligar… precisa de internet";
 function ligar() { if (rede) rede.fechar(); ligados = 0; estado(); rede = Rede(G.cod, "tv", receber, n => { ligados = n; estado(); emitir(); }); }
 
 // O browser só deixa tocar música depois do primeiro clique na página
 let mudo = true, primeira = false;
-const rotulo = () => { const b = $("#som"); b.textContent = mudo ? "🎵 Ligar música" : Som.ligado() ? "Música ligada" : "Música desligada"; b.classList.toggle("chama", mudo); };
+const rotulo = () => { const b = $("#som"); b.textContent = mudo ? "🎵 Ligar música" : ["Música ligada", "Só efeitos", "Sem som"][Som.modo()]; b.classList.toggle("chama", mudo); };
 function acordar() { Som.acordar(); if (mudo) { mudo = false; primeira = true; rotulo(); } else primeira = false; }
 document.addEventListener("pointerdown", acordar); Som.pronto(() => { mudo = false; rotulo(); }); rotulo();
 $("#av").onclick = e => { avancar(); e.target.blur(); };
 document.addEventListener("keydown", e => { if (e.repeat || e.target.tagName === "BUTTON") return; if (e.code === "Space" || e.code === "ArrowRight") { e.preventDefault(); acordar(); avancar(); } });
 $("#som").onclick = () => { if (primeira) return; Som.alternar(); rotulo(); };
+$("#passar").onclick = () => { if (!primeira) Som.passar(); };
+$("#minhas").onclick = () => $("#fich").click();
+$("#fich").onchange = e => { if (!e.target.files.length) return; const n = Som.escolher(e.target.files); $("#minhas").textContent = `Minhas músicas (${n})`; e.target.value = ""; };
 // Ecrã inteiro: o botão diz sempre o que vai fazer
 const cheio = () => document.fullscreenElement || document.webkitFullscreenElement;
 const comF11 = () => !cheio() && innerHeight >= screen.height - 1 && innerWidth >= screen.width - 1;
@@ -246,7 +249,7 @@ $("#ecra").onclick = async () => {
 $("#ecra").hidden = !(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
 // Larga o botão depois do clique, para a barra de espaço avançar o jogo e não voltar a carregar nele
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("button"); if (b) b.blur(); });
-let conf = 0; $("#novo").onclick = e => { const b = e.target; if (G.fase !== "lobby" && !conf) { b.textContent = "Clica outra vez para apagar"; conf = setTimeout(() => { conf = 0; b.textContent = "Novo jogo"; }, 3000); return; } clearTimeout(conf); conf = 0; b.textContent = "Novo jogo"; G = novoJogo(); guardar(); desenhar(); ligar(); };
+let conf = 0; $("#novo").onclick = e => { const b = e.target; if (G.fase !== "lobby" && !conf) { b.textContent = "Apagar mesmo?"; conf = setTimeout(() => { conf = 0; b.textContent = "Novo jogo"; }, 3000); return; } clearTimeout(conf); conf = 0; b.textContent = "Novo jogo"; G = novoJogo(); guardar(); desenhar(); ligar(); };
 $("#guarda").onclick = () => { const pr = QS.some(semPontos); let s = pr ? "Previsões para 2027\n" : "Adeus 2026, Olá 2027\n"; QS.forEach((x, i) => { if (!semPontos(x)) return; s += `\n${x.texto}\n`; for (const [id, v] of Object.entries(G.ans[i] || {})) if (G.js[id]) s += `- ${G.js[id].nome}: ${x.opcoes ? x.opcoes[v.v] : v.v}\n`; }); s += "\nClassificação\n" + tabela().map(j => `${j.lugar}. ${j.nome}: ${j.pts}`).join("\n") + "\n"; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([s], { type: "text/plain" })); a.download = pr ? "previsoes-2027.txt" : "classificacao-2027.txt"; a.click(); };
 QS.forEach(x => { const d = document.createElement("div"); d.innerHTML = figura(x.imagem); });
 ecraAceso(); desenhar(); ligar();
