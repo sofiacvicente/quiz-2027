@@ -7,12 +7,12 @@
 window.RONDAS = [
   { nome: "O ano em revista", imagem: "📰", regra: "Quatro respostas, só uma está certa. Quem acerta mais depressa ganha mais pontos.", perguntas: [
     { tipo: "escolha", imagem: "📚💬", texto: "Qual foi eleita a Palavra do Ano 2026 em Portugal?", opcoes: ["Tempestades", "Habitação", "Farmar", "Eclipse"], certa: 1, nota: "\"Farmar\" e \"eclipse\" também estavam entre as dez finalistas." },
-    { tipo: "escolha", imagem: "⚽🏟️", texto: "Que seleção eliminou Portugal no Mundial de 2026?", opcoes: ["Argentina", "França", "Espanha", "Croácia"], certa: 2, nota: "1-0 nos oitavos, com golo de Merino nos descontos. A Espanha acabou campeã." },
-    { tipo: "escolha", imagem: "🏆⚽", texto: "Quem ganhou a Taça de Portugal de futebol masculino?", opcoes: ["Torreense", "Sporting", "FC Porto", "Fafe"], certa: 0, nota: "2-1 ao Sporting no prolongamento. Foi a primeira equipa fora da primeira divisão a ganhar a Taça." },
+    { tipo: "escolha", imagem: "🧧🏮", texto: "Que animal rege 2026 no calendário chinês?", opcoes: ["Dragão", "Serpente", "Cavalo", "Cabra"], certa: 2, nota: "É o ano do Cavalo. A Cabra entra em fevereiro de 2027." },
+    { tipo: "escolha", imagem: "⛷️❄️", texto: "Que animais foram as mascotes dos Jogos Olímpicos de Inverno, em Itália?", opcoes: ["Arminhos", "Marmotas", "Raposas", "Linces"], certa: 0, nota: "Tina e Milo, dois irmãos batizados a partir de Cortina e de Milão." },
     { tipo: "escolha", imagem: "🚀🌕", texto: "O que fez a missão Artemis II, em abril?", opcoes: ["Aterrou na Lua", "Chegou a Marte", "Levou turistas à Estação Espacial", "Deu a volta à Lua sem aterrar"], certa: 3, nota: "Quatro astronautas, cerca de nove dias de viagem." },
     { tipo: "escolha", imagem: "🎤🎶", texto: "Que país ganhou a Eurovisão 2026, em Viena?", opcoes: ["Israel", "Finlândia", "Bulgária", "Roménia"], certa: 2, nota: "Dara, com \"Bangaranga\". Portugal ficou pela semifinal com os Bandidos do Cante." },
     { tipo: "escolha", imagem: "🎬🍿", texto: "Que filme ganhou o Óscar de Melhor Filme em 2026?", opcoes: ["Batalha Atrás de Batalha", "Pecadores", "Hamnet", "Frankenstein"], certa: 0, nota: "\"Pecadores\" teve um recorde de 16 nomeações, mas ganhou quatro." },
-    { tipo: "escolha", imagem: "⚽🥇", texto: "Quem levou a Bola de Ouro masculina de 2026?", opcoes: ["Kylian Mbappé", "Harry Kane", "Lamine Yamal", "Rodri"], certa: 1, nota: "Um inglês não ganhava desde Michael Owen, em 2001." },
+    { tipo: "escolha", imagem: "💿🏆", texto: "Quem ganhou o Grammy de Álbum do Ano em 2026?", opcoes: ["Lady Gaga", "Bad Bunny", "Kendrick Lamar", "Sabrina Carpenter"], certa: 1, nota: "Foi a primeira vez que ganhou um álbum em espanhol." },
     { tipo: "escolha", imagem: "🍔📱", texto: "O chefe de que marca ficou viral por dar uma dentada minúscula no próprio hambúrguer?", opcoes: ["Burger King", "KFC", "Five Guys", "McDonald's"], certa: 3, nota: "O chefe do Burger King respondeu com uma dentada enorme." },
     { tipo: "escolha", imagem: "🌘🕶️", texto: "Em que distrito português o eclipse de 12 de agosto foi total?", opcoes: ["Bragança", "Faro", "Guarda", "Viana do Castelo"], certa: 0, nota: "Só numa faixa estreita, em Rio de Onor e Guadramil." },
     { tipo: "escolha", imagem: "🎧🎵", texto: "Quem foi o artista mais ouvido no Spotify em Portugal em 2026?", opcoes: ["Bad Bunny", "Taylor Swift", "Plutónio", "Drake"], certa: 2, nota: "A nível mundial, o primeiro foi Bad Bunny." }
@@ -30,7 +30,7 @@ window.RONDAS = [
     { tipo: "vf", imagem: "⏰🏝️", texto: "Os Açores entram em 2027 uma hora depois de Lisboa.", certa: true, nota: "Quando lá for meia-noite, no continente já é uma da manhã." }
   ]},
   { nome: "Quase, quase", imagem: "🎯", regra: "Escreve um número. Ganha mais pontos quem ficar mais perto, por isso responde sempre.", perguntas: [
-    { tipo: "numero", imagem: "🥅⚽", texto: "Quantos golos se marcaram em todo o Mundial de 2026?", certa: 308, unidade: "golos", nota: "Foram 104 jogos, quase três golos por jogo." },
+    { tipo: "numero", imagem: "⛪📏", texto: "Quantos metros tem a Sagrada Família, agora a igreja mais alta do mundo?", certa: 172.5, unidade: "metros", decimal: true, nota: "A cruz da torre mais alta ficou pronta em fevereiro de 2026." },
     { tipo: "numero", imagem: "🗳️📊", texto: "Com que percentagem ganhou António José Seguro a segunda volta das presidenciais?", certa: 66.8, unidade: "%", decimal: true, nota: "Cerca de 3,5 milhões de votos." },
     { tipo: "numero", imagem: "🔔⛩️", texto: "Quantas badaladas dão os templos japoneses na passagem de ano?", certa: 108, unidade: "badaladas", nota: "A última já toca no ano novo." },
     { tipo: "numero", imagem: "🌑⏱️", texto: "Quantos segundos durou o eclipse total em Rio de Onor?", certa: 26, unidade: "segundos", nota: "25,6 segundos, para sermos exatos." },

@@ -7,4 +7,4 @@ As perguntas estão em `perguntas.js`. O campo `imagem` aceita um emoji ou o cam
 
 Para uma pergunta de verdadeiro ou falso, usa `tipo: "vf"` e `certa: true` ou `certa: false`.
 
-A música é gerada no browser (`som.js`), sem ficheiros. As ilustrações são do Fluent Emoji da Microsoft (licença MIT) e os títulos usam a letra Lilita One (licença OFL).
+A música da TV (`som.js`) e os sons dos telemóveis (`toques.js`) são gerados no browser, sem ficheiros. O desenho de Viseu e Tondela está em `lib/cidade.svg`. As ilustrações são do Fluent Emoji da Microsoft (licença MIT) e os títulos usam a letra Lilita One (licença OFL).

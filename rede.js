@@ -33,6 +33,12 @@ window.AVATARES = [..."🦊🐼🐸🦄🦁🐯🐨🐵🐧🦉🐙🦖🐝🐷�
 window.desenho = (e, c = "") => `<img class="${c}" src="lib/img/${[...e].filter(x => x !== "\uFE0F").map(x => x.codePointAt(0).toString(16).padStart(4, "0")).join("-")}.webp" data-e="${esc(e)}" alt="" onerror="const s=document.createElement('span');s.className=this.className;s.textContent=this.dataset.e;this.replaceWith(s)">`;
 window.avatar = n => desenho(AVATARES[n] || AVATARES[0], "av");
 const semMovimento = matchMedia("(prefers-reduced-motion: reduce)");
+// Cena animada: de Viseu a Tondela, com um ciclista na Ecopista, o Caramulo e a roda-gigante com quem está a jogar
+window.cena = (e, quem = []) => {
+  if (!e.firstChild) e.innerHTML = `<div class="cena"><img class="pas" style="left:43.85%;top:22.8%" src="lib/pas.svg" alt=""><img class="pas" style="left:50%;top:19.5%" src="lib/pas.svg" alt=""><img class="pas" style="left:56.25%;top:21.4%" src="lib/pas.svg" alt=""><div class="roda"><img src="lib/roda.svg" alt="">${Array.from({ length: 8 }, (_, i) => `<div class="cab" style="--i:${i}"><div></div></div>`).join("")}</div><div class="bici"><img class="p1" src="lib/pneu.svg" alt=""><img class="p2" src="lib/pneu.svg" alt=""><img class="corpo" src="lib/bici.svg" alt=""><div class="cabeca"></div></div><img class="rua" src="lib/rua.svg" alt=""></div>`;
+  const c = e.querySelector(".cabeca"), q = quem.length ? quem[quem.length - 1] : 0; if (c.dataset.a !== String(q)) { c.dataset.a = q; c.innerHTML = avatar(q); }
+  e.querySelectorAll(".cab>div").forEach((c, i) => { const a = quem.length ? quem[i % quem.length] : -1; if (c.dataset.a !== String(a)) { c.dataset.a = a; c.innerHTML = a >= 0 ? avatar(a) : ""; } });
+};
 // Faz um número subir devagar até ao valor certo
 window.subir = (e, de, a, ms = 800, antes = "") => {
   if (!e) return; const t0 = performance.now(), n = e._n = (e._n || 0) + 1; if (semMovimento.matches || de === a) return void (e.textContent = antes + num(a));

@@ -26,17 +26,18 @@ function emitir() {
   const { tipo, texto, opcoes, unidade, decimal } = x;
   if (G.fase === "ronda") d.regra = RONDAS[x.ri].regra;
   if (G.fase === "l" || G.fase === "p") Object.assign(d, { dur: G.fase === "l" ? LER : DUR[tipo], falta: Math.max(0, G.fim - Date.now()) });
-  if (G.fase === "l") d.q = { tipo, texto, imagem: x.imagem };
-  if (G.fase === "p") { d.q = { tipo, texto, opcoes, unidade, decimal, imagem: x.imagem }; d.resp = Object.keys(respostas()); }
+  if (G.fase === "l") d.q = { tipo, texto };
+  if (G.fase === "p") { d.q = { tipo, texto, opcoes, unidade, decimal }; d.resp = Object.keys(respostas()); }
   if (G.fase === "r") Object.assign(d, { q: { tipo, texto, opcoes, unidade }, certa: x.certa, semPontos: semPontos(x) });
   if (G.fase !== "lobby") {
     const a = respostas(), t = tabela(), velha = {}; if (G.fase === "c") tabela(true).forEach(j => velha[j.id] = j.lugar);
     d.res = {}; if (G.fase === "c") d.top = t.slice(0, 5).map(j => ({ id: j.id, nome: j.nome, av: j.av, pts: j.pts, l: j.lugar }));
     t.forEach((j, i) => {
-      const o = d.res[j.id] = { pts: j.pts };
-      if (G.fase === "r") Object.assign(o, { g: G.res[j.id] || 0, sg: j.sg || 0, resp: a[j.id] ? 1 : 0, v: a[j.id] ? a[j.id].v : null });
-      if (G.fase === "c" || G.fase === "fim") o.l = j.lugar;
-      if (G.fase === "c") { o.era = velha[j.id]; const f = t.slice(0, i).reverse().find(y => y.pts > j.pts); if (f) Object.assign(o, { fr: f.nome, dif: f.pts - j.pts }); }
+      const o = d.res[j.id] = { pts: j.pts, sg: j.sg || 0 };
+      if (G.fase === "r") Object.assign(o, { g: G.res[j.id] || 0, sa: j.sa || 0, resp: a[j.id] ? 1 : 0, v: a[j.id] ? a[j.id].v : null });
+      if (["r", "c", "fim"].includes(G.fase)) o.l = j.lugar;
+      if (G.fase === "c") o.era = velha[j.id];
+      if (G.fase === "c" || G.fase === "r") { const f = t.slice(0, i).reverse().find(y => y.pts > j.pts); if (f) Object.assign(o, { fr: f.nome, dif: f.pts - j.pts }); }
     });
   }
   rede.enviar(d);
@@ -70,7 +71,7 @@ function revelar() {
   if (x.tipo === "escolha") for (const id in G.js) {
     const certo = a[id] && a[id].v === x.certa;
     if (a[id]) G.res[id] = certo ? Math.round(1000 - 500 * a[id].ms / DUR.escolha) : 0;
-    G.js[id].sg = certo ? (G.js[id].sg || 0) + 1 : 0;
+    G.js[id].sa = G.js[id].sg || 0; G.js[id].sg = certo ? G.js[id].sa + 1 : 0;
   }
   if (x.tipo === "numero") {
     const l = Object.entries(a).map(([id, r]) => ({ id, d: Math.abs(r.v - x.certa) })).sort((p, s) => p.d - s.d); let lugar = 0;
@@ -149,6 +150,7 @@ function podio(animar) {
   em(quando[0], () => { Som.fanfarra(); Fogo.confetes(); Fogo.ritmo(500); });
 }
 function desenhar(novo) {
+  cena($(".cidade"), Object.values(G.js).slice(-8).map(j => j.av || 0));
   relogios.forEach(clearTimeout); relogios = [];
   const x = q(), dentro = !["lobby", "podio", "fim"].includes(G.fase), n = Object.keys(G.js).length;
   $("#h1").innerHTML = dentro && G.fase !== "ronda" ? `<b>${x.i + 1} de ${x.de}</b> · ${esc(RONDAS[x.ri].nome)}` : ""; $("#h2").innerHTML = dentro ? `Para entrar: <b>${G.cod}</b>` : "";
@@ -159,7 +161,7 @@ function desenhar(novo) {
   if (novo && document.startViewTransition && !document.hidden) {
     const v = document.startViewTransition(pintar); v.ready.catch(() => {}); v.finished.catch(() => {}); setTimeout(() => v.skipTransition(), 900);
   } else pintar();
-  Som.musica({ lobby: "sala", ronda: "sala", l: "leitura", p: "pergunta", c: "placar", fim: "sala" }[G.fase] || null); Fogo.ritmo({ lobby: 2200, ronda: 2200, l: 3500, p: 5000, r: 3500, c: 2600, fim: 900 }[G.fase] || 0);
+  Som.musica({ lobby: "sala", ronda: "sala", l: "leitura", p: "pergunta", r: "base", c: "placar", fim: "placar" }[G.fase] || null); Fogo.ritmo({ lobby: 2200, ronda: 2200, l: 3500, p: 5000, r: 3500, c: 2600, fim: 900 }[G.fase] || 0);
 }
 
 // Relógio
@@ -170,6 +172,7 @@ setInterval(() => {
   if (G.fase === "l") { const b = $("#b"); if (b) b.style.transform = `scaleX(${1 - f / LER})`; if (!f) ir("p"); return; }
   if (G.fase === "r") { if (!f && !semPontos(q())) ir("c"); return; }
   if (G.fase === "podio") { if (!f) ir("fim"); return; }
+  Som.tensao(1 - f / DUR[q().tipo]);
   const e = $("#rel"); if (e) { e.textContent = s; e.style.setProperty("--f", f / DUR[q().tipo]); e.classList.toggle("pouco", s <= 5); }
   if (s !== ultS) { ultS = s; if (s > 0 && s <= 5) Som.tique(); }
   if (Date.now() > G.fim + 1200) revelar();
