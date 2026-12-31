@@ -2,7 +2,7 @@ const $ = s => document.querySelector(s), m = $("#m");
 const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 const novoId = () => { const i = Math.random().toString(36).slice(2, 10).padEnd(8, "0"); ls.set("a26-id", i); return i; };
 let id = ls.get("a26-id") || novoId(), av = +(ls.get("a26-av") ?? -1); if (!AVATARES[av]) av = Math.floor(Math.random() * AVATARES.length);
-let rede, nome = ls.get("a26-nome") || "", S = null, seq = 0, chave = "", fim = 0, dur = 1, resp = null, ultimo = 0, ligados = 0, inicio = 0, saiu = false, pontos = 0;
+let rede, nome = ls.get("a26-nome") || "", S = null, seq = 0, chave = "", fim = 0, dur = 1, resp = null, ultimo = 0, ligados = 0, inicio = 0, saiu = false, pontos = 0, anunciado = false;
 
 function entrada(erro) {
   const c = new URLSearchParams(location.search).get("s") || "";
@@ -13,7 +13,7 @@ function entrada(erro) {
 }
 function entrar(cod) {
   if (rede) rede.fechar();
-  S = null; seq = 0; chave = ""; resp = null; saiu = false; pontos = 0; $("#pts").textContent = ""; inicio = Date.now(); ultimo = 0; ligados = 0;
+  S = null; seq = 0; chave = ""; resp = null; saiu = false; pontos = 0; anunciado = false; $("#pts").textContent = ""; inicio = Date.now(); ultimo = 0; ligados = 0;
   msg("A entrar…", "Deixa esta página aberta.");
   rede = Rede(cod, "jogador", receber, n => { ligados = n; if (n) ola(); });
   ecraAceso();
@@ -53,9 +53,9 @@ function desenhar(d, r) {
   }
   if (d.fase === "r") return resultado(d, r || {});
   if (d.fase === "c") return pontuacoes(d, r);
-  if (d.fase === "podio") return msg("Acabou!", "Olha para a TV para ver quem ganhou.", avatar(av));
-  if (d.fase === "fim") Toque.fim(r ? +r.l : 9);
-  if (d.fase === "fim") return msg(r ? `${num(r.l)}.º lugar` : "Fim do jogo", r ? `Acabaste com ${num(r.pts)} pontos. Bom ano!` : "Bom ano!", (r && r.l === 1 ? desenho("👑", "coroa") : "") + avatar(av));
+  if (d.fase === "podio" && !(r && r.l)) return +d.prox ? msg(+d.prox === 1 ? "Quem ganhou?" : `Quem ficou em ${num(d.prox)}.º?`, "Olha para a TV", avatar(av)) : msg("Já há vencedor!", "O teu lugar aparece já a seguir.", avatar(av));
+  if ((d.fase === "podio" || d.fase === "fim") && !anunciado) { anunciado = true; Toque.fim(r ? +r.l : 9); if (navigator.vibrate) navigator.vibrate([90, 60, 90, 60, 200]); }
+  if (d.fase === "podio" || d.fase === "fim") return msg(r ? `${num(r.l)}.º lugar` : "Fim do jogo", r ? `Acabaste com ${num(r.pts)} pontos. Bom ano!` : "Bom ano!", (r && r.l === 1 ? desenho("👑", "coroa") : "") + avatar(av));
 }
 
 // Classificação: os cinco primeiros e a tua linha, se não estiveres lá

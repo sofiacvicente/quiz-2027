@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s), m = $("#m");
 const QS = RONDAS.flatMap((r, ri) => r.perguntas.map((q, i) => ({ ...q, ...(q.tipo === "vf" ? { tipo: "escolha", opcoes: ["Verdadeiro", "Falso"], certa: q.certa ? 0 : 1 } : {}), ri, i, de: r.perguntas.length })));
-const TEMPO = { escolha: 20000, numero: 30000, previsao: 20000, texto: 60000 }, LER = 5000, VER = 8000, PODIO = 9500;
+const TEMPO = { escolha: 20000, numero: 30000, previsao: 20000, texto: 60000 }, LER = 5000, VER = 8000;
 // Tempo e multiplicador da ronda, se ela os tiver
 const dura = x => (RONDAS[x.ri].segundos || 0) * 1000 || TEMPO[x.tipo], vezes = x => RONDAS[x.ri].vezes || 1;
 const CH = "a26-tv3", LET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -10,7 +10,7 @@ const guardar = () => { try { localStorage.setItem(CH, JSON.stringify(G)); } cat
 try { const g = JSON.parse(localStorage.getItem(CH)); if (g && g.cod && QS[g.qi] && Date.now() - g.em < 8 * 36e5) G = g; } catch {}
 G = G || novoJogo(); guardar();
 
-const q = () => QS[G.qi], k = () => `${G.fase}-${G.qi}`, respostas = () => G.ans[G.qi] || {};
+const q = () => QS[G.qi], k = () => `${G.fase}-${G.qi}${G.fase === "podio" ? "-" + G.rev : ""}`, respostas = () => G.ans[G.qi] || {};
 const semPontos = x => x.tipo === "previsao" || x.tipo === "texto";
 const ultima = () => G.qi === QS.length - 1;
 // Classificação. antes = true dá a ordem que havia antes da última pergunta.
@@ -34,11 +34,12 @@ function emitir() {
   if (vezes(x) > 1) d.vezes = vezes(x);
   if (G.fase !== "lobby") {
     const a = respostas(), t = tabela(), velha = {}; if (G.fase === "c") tabela(true).forEach(j => velha[j.id] = j.lugar);
+    if (G.fase === "podio") d.prox = Math.min(t.length, G.rev);
     d.res = {}; if (G.fase === "c") d.top = t.slice(0, 5).map(j => ({ id: j.id, nome: j.nome, av: j.av, pts: j.pts, l: j.lugar }));
     t.forEach((j, i) => {
       const o = d.res[j.id] = { pts: j.pts, sg: j.sg || 0 };
       if (G.fase === "r") Object.assign(o, { g: G.res[j.id] || 0, sa: j.sa || 0, resp: a[j.id] ? 1 : 0, v: a[j.id] ? a[j.id].v : null });
-      if (["r", "c", "fim"].includes(G.fase)) o.l = j.lugar;
+      if (["r", "c", "fim"].includes(G.fase) || G.fase === "podio" && i < 3 && i >= G.rev) o.l = j.lugar;
       if (G.fase === "c") o.era = velha[j.id];
       if (G.fase === "c" || G.fase === "r") { const f = t.slice(0, i).reverse().find(y => y.pts > j.pts); if (f) Object.assign(o, { fr: f.nome, dif: f.pts - j.pts }); }
     });
@@ -84,7 +85,7 @@ function revelar() {
   ir("r"); Som.fimTempo(); if (!semPontos(x)) Som.certo();
 }
 function ir(f) {
-  G.fase = f; const t = { l: LER, p: dura(q()), r: VER, podio: PODIO }[f]; if (t) G.fim = Date.now() + t;
+  G.fase = f; const t = { l: LER, p: dura(q()), r: VER }[f]; if (f === "podio") G.rev = 3; if (t) G.fim = Date.now() + t;
   guardar(); desenhar(true); emitir();
 }
 function seguinte() { if (ultima()) return ir("podio"); G.qi++; G.res = {}; ir(q().i === 0 ? "ronda" : "l"); }
@@ -95,7 +96,7 @@ function avancar() {
   else if (G.fase === "p") revelar();
   else if (G.fase === "r") semPontos(q()) || ultima() ? seguinte() : ir("c");
   else if (G.fase === "c") seguinte();
-  else if (G.fase === "podio") ir("fim");
+  else if (G.fase === "podio") vez && !vez.pausa ? mostrarLugar() : proximoLugar();
 }
 
 // Ecrãs
@@ -139,27 +140,58 @@ const ECRAS = {
       li.forEach(l => { l.style.setProperty("--p", l.dataset.i); l.classList.remove("longe"); subir(l.querySelector("b"), +l.dataset.de, +l.dataset.a, 1000); });
     }, 900);
   },
-  podio(x, novo) { podio(novo); },
+  podio() { podio(true); },
   fim() { podio(false); }
 };
 let relogios = [];
-function podio(animar) {
-  const t = tabela(), quando = [6.4, 3.6, 1.2];
-  const p = (i, h) => t[i] ? `<div class="${animar ? "sobe" : ""}" style="--q:${quando[i]}s">${i ? "" : desenho("👑", "coroa")}${avatar(t[i].av)}<b>${esc(t[i].nome)}</b><p class="m${i}" style="height:${h}%"><strong>${t[i].lugar}</strong><span>${num(t[i].pts)}</span></p></div>` : "<div></div>";
-  m.innerHTML = `<h1 class="tit">${animar ? "E quem ganhou foi…" : `Feliz 2027, ${esc(t[0] ? t[0].nome : "malta")}!`}</h1><div class="final ${t.length > 3 ? "" : "tres"}"><div class="podio">${p(1, 40)}${p(0, 54)}${p(2, 28)}</div>${t.length > 3 ? `<ol class="${animar ? "esconde" : ""}">${t.slice(3, 11).map(j => `<li><em>${j.lugar}</em>${avatar(j.av)}<span>${esc(j.nome)}</span><span>${num(j.pts)}</span></li>`).join("")}</ol>` : ""}</div>`;
-  if (!animar) return;
-  const em = (s, f) => relogios.push(setTimeout(f, s * 1000));
-  [2, 1].forEach(i => t[i] && em(quando[i], () => Som.degrau(2 - i))); em(4.6, () => Som.rufo(1.8));
-  em(quando[0], () => { Som.fanfarra(); Fogo.confetes(); Fogo.ritmo(500); });
+// Pódio, um lugar de cada vez: foco no degrau, rufo, silhuetas e só depois o nome.
+// G.rev é o último lugar já mostrado (3 = ainda nenhum, 0 = o vencedor).
+const SUSPENSE = [7000, 4600, 3800];
+let vez = null;
+const vencedores = t => t.filter(j => j.lugar === 1).slice(0, 3).map(j => esc(j.nome)).join(" e ") || "malta";
+function podio(vivo) {
+  const t = tabela(), altura = [54, 40, 28];
+  const degrau = i => {
+    if (!t[i]) return "<div></div>"; const visto = !vivo || i >= G.rev;
+    return `<div class="lugar ${visto ? "" : "tapado"}" data-i="${i}"><i class="foco"></i>${i ? "" : desenho("👑", "coroa")}<div class="cara">${avatar(visto ? t[i].av : 0)}</div><b>${visto ? esc(t[i].nome) : "???"}</b><p class="m${i}" style="--h:${altura[i]}%"><strong>${t[i].lugar}</strong><span>${num(t[i].pts)}</span></p></div>`;
+  };
+  m.innerHTML = `<h1 class="tit">${vivo && G.rev ? "E agora, o pódio…" : `Feliz 2027, ${vencedores(t)}!`}</h1><div class="final ${t.length > 3 && !vivo ? "" : "tres"}"><div class="podio">${degrau(1)}${degrau(0)}${degrau(2)}</div>${t.length > 3 && !vivo ? `<ol>${t.slice(3, 11).map(j => `<li><em>${j.lugar}</em>${avatar(j.av)}<span>${esc(j.nome)}</span><span>${num(j.pts)}</span></li>`).join("")}</ol>` : ""}</div>`;
+  if (!vivo) return;
+  vez = { i: Math.min(t.length, G.rev), pausa: true }; $("#av").textContent = "Continuar";
+  relogios.push(setTimeout(proximoLugar, 1400));
+}
+function proximoLugar() {
+  relogios.forEach(clearTimeout); relogios = [];
+  if (!vez || !vez.i) return ir("fim");
+  const i = vez.i - 1, t = tabela(), dur = SUSPENSE[i], el = m.querySelector(`[data-i="${i}"]`), cara = el.querySelector(".cara"), t0 = performance.now();
+  vez = { i, pausa: false }; $("#av").textContent = "Mostrar já";
+  m.querySelector(".tit").textContent = i ? `Em ${t[i].lugar}.º lugar…` : t[1] && t[1].lugar === 1 ? "E também em 1.º lugar…" : "E quem ganhou foi…";
+  document.body.classList.add("luzes"); el.style.setProperty("--s", dur + "ms"); void el.offsetWidth; el.classList.add("agora"); Som.suspense(dur / 1000, !i);
+  // silhuetas ao acaso, cada vez mais devagar, para não dar pistas
+  let ant = -1;
+  (function troca() {
+    const f = (performance.now() - t0) / dur; if (f > .94) return; let n; do n = Math.floor(Math.random() * AVATARES.length); while (n === ant); ant = n; cara.innerHTML = avatar(n);
+    relogios.push(setTimeout(troca, 75 + 480 * f ** 3));
+  })();
+  relogios.push(setTimeout(mostrarLugar, dur + 550));
+}
+function mostrarLugar() {
+  relogios.forEach(clearTimeout); relogios = []; if (!vez || vez.pausa) return;
+  const { i } = vez, t = tabela(), j = t[i], el = m.querySelector(`[data-i="${i}"]`); vez = { i, pausa: true }; $("#av").textContent = i ? "Continuar" : t.length > 3 ? "Ver todos" : "Terminar";
+  Som.calar(); document.body.classList.remove("luzes"); el.style.setProperty("--s", "160ms"); el.querySelector(".cara").innerHTML = avatar(j.av); el.querySelector("b").textContent = j.nome;
+  el.classList.remove("tapado", "agora"); el.classList.add("revelado"); subir(el.querySelector("p span"), 0, j.pts, 900);
+  if (i) { Som.degrau(2 - i); Fogo.rebentar(); Fogo.rebentar(); } else { m.querySelector(".tit").innerHTML = `Feliz 2027, ${vencedores(t)}!`; Som.fanfarra(); Fogo.confetes(); Fogo.ritmo(500); }
+  G.rev = i; guardar(); emitir();
+  relogios.push(setTimeout(proximoLugar, i ? 2800 : 6000));
 }
 function desenhar(novo) {
   cena($(".cidade"), Object.values(G.js).slice(-8).map(j => j.av || 0));
-  relogios.forEach(clearTimeout); relogios = [];
+  relogios.forEach(clearTimeout); relogios = []; vez = null; document.body.classList.remove("luzes"); Som.calar();
   const x = q(), dentro = !["lobby", "podio", "fim"].includes(G.fase), n = Object.keys(G.js).length;
   $("#h1").innerHTML = dentro && G.fase !== "ronda" ? `<b>${x.i + 1} de ${x.de}</b> · ${esc(RONDAS[x.ri].nome)}${vezes(x) > 1 ? ` <em class="dobro">pontos ×${vezes(x)}</em>` : ""}` : ""; $("#h2").innerHTML = dentro ? `Para entrar: <b>${G.cod}</b>` : "";
   $("#guarda").hidden = G.fase !== "fim"; $("#guarda").textContent = QS.some(semPontos) ? "Guardar previsões" : "Guardar classificação";
   const av = $("#av"); av.hidden = G.fase === "fim"; av.disabled = G.fase === "lobby" && !n;
-  av.textContent = { lobby: "Começar", ronda: "Vamos a isso", l: "Saltar", p: "Acabar já", r: ultima() ? "Ver o pódio" : semPontos(x) ? "Seguinte" : "Classificação", c: ultima() ? "Ver o pódio" : "Seguinte", podio: "Saltar" }[G.fase] || "";
+  av.textContent = { lobby: "Começar", ronda: "Vamos a isso", l: "Saltar", p: "Acabar já", r: ultima() ? "Ver o pódio" : semPontos(x) ? "Seguinte" : "Classificação", c: ultima() ? "Ver o pódio" : "Seguinte", podio: "Continuar" }[G.fase] || "";
   const pintar = () => { document.body.dataset.fase = G.fase; m.className = "f-" + G.fase; ECRAS[G.fase](q(), novo); };
   if (novo && document.startViewTransition && !document.hidden) {
     const v = document.startViewTransition(pintar); v.ready.catch(() => {}); v.finished.catch(() => {}); setTimeout(() => v.skipTransition(), 900);
@@ -170,11 +202,10 @@ function desenhar(novo) {
 // Relógio
 let ultS = -1;
 setInterval(() => {
-  if (!["l", "p", "r", "podio"].includes(G.fase)) return;
+  if (!["l", "p", "r"].includes(G.fase)) return;
   const f = Math.max(0, G.fim - Date.now()), s = Math.ceil(f / 1000);
   if (G.fase === "l") { const b = $("#b"); if (b) b.style.transform = `scaleX(${1 - f / LER})`; if (!f) ir("p"); return; }
   if (G.fase === "r") { if (!f && !semPontos(q()) && !ultima()) ir("c"); return; }
-  if (G.fase === "podio") { if (!f) ir("fim"); return; }
   Som.tensao(1 - f / dura(q()));
   const e = $("#rel"); if (e) { e.textContent = s; e.style.setProperty("--f", f / dura(q())); e.classList.toggle("pouco", s <= 5); }
   if (s !== ultS) { ultS = s; if (s > 0 && s <= 5) Som.tique(); }

@@ -1,6 +1,6 @@
 // Música e efeitos da TV, feitos na hora com o Web Audio (sem ficheiros de som).
 window.Som = (() => {
-  let ac, mestre, musicaG, eco, sala, ruido, ligado = true, faixa = null, passo = 0, prox = 0, tensao = 0;
+  let ac, mestre, rufo = null, musicaG, eco, sala, ruido, ligado = true, faixa = null, passo = 0, prox = 0, tensao = 0;
   const VOL = 1.05, hz = n => 440 * 2 ** ((n - 69) / 12), aTocar = () => ac && ac.state === "running";
 
   function criar() {
@@ -32,7 +32,7 @@ window.Som = (() => {
     const g = env(vol, t, .26, mestre, .002), o = osc("sine", 170, t, .26, g); o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(48, t + .09);
     musicaG.gain.setValueAtTime(.32, t); musicaG.gain.linearRampToValueAtTime(1, t + .24);
   }
-  function chiado(t, vol, dur, tipo, freq, q = .7) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = ruido; f.type = tipo; f.frequency.value = freq; f.Q.value = q; s.connect(f).connect(env(vol, t, dur, mestre, .002)); s.start(t, Math.random() * .4); s.stop(t + dur + .02); }
+  function chiado(t, vol, dur, tipo, freq, q = .7, saida = mestre) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = ruido; f.type = tipo; f.frequency.value = freq; f.Q.value = q; s.connect(f).connect(env(vol, t, dur, saida, .002)); s.start(t, Math.random() * .4); s.stop(t + dur + .02); }
   const prato = (t, vol = .05, dur = .05, corte = 7000) => chiado(t, vol, dur, "highpass", corte);
   const palma = (t, vol = .95) => { [0, .012, .024].forEach(x => chiado(t + x, vol * .7, .03, "bandpass", 1700, 1.2)); chiado(t + .034, vol, .16, "bandpass", 1500, .9); };
   const tarola = (t, vol) => { chiado(t, vol, .11, "highpass", 1800); nota(55, t, .07, vol * .5); };
@@ -97,7 +97,15 @@ window.Som = (() => {
     fimTempo: efeito(t => { [57, 64, 69].forEach(n => nota(n, t, 1.3, .24)); prato(t, .25, .5, 3000); }),
     certo: efeito(t => [72, 76, 79, 84].forEach((n, i) => nota(n, t + .35 + i * .09, .32, .26))),
     sobe: efeito(t => [60, 64, 67, 72].forEach((n, i) => nota(n, t + i * .07, .22, .2))),
-    rufo: efeito((t, dur) => { for (let x = 0; x < dur; x += .055) prato(t + x, .06 + .2 * x / dur, .06, 1400); }),
+    // rufo que cresce até ao fim; no vencedor junta o bater do coração e um som a subir
+    suspense: efeito((t, dur, vencedor) => {
+      const g = rufo = ac.createGain(); g.connect(mestre);
+      for (let x = 0; x < dur; x += .052) { const f = x / dur; chiado(t + x, (.07 + .4 * f * f) * (Math.round(x / .052) % 2 ? .75 : 1), .075, "highpass", 900 + 1400 * f, .7, g); }
+      const grave = vencedor ? 33 : 38, o = osc("sawtooth", hz(grave), t, dur, filtro(180, vencedor ? 2600 : 1300, t, dur, (() => { const v = ac.createGain(); v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(vencedor ? .3 : .2, t + dur * .98); v.gain.linearRampToValueAtTime(.0001, t + dur); v.connect(g); return v; })(), 3)); o.frequency.exponentialRampToValueAtTime(hz(grave + (vencedor ? 12 : 7)), t + dur);
+      const bate = (x, v) => { const b = osc("sine", 95, x, .2, env(v, x, .2, g, .003)); b.frequency.exponentialRampToValueAtTime(42, x + .12); };
+      for (let x = 0; x < dur - .3;) { bate(t + x, .8); bate(t + x + .19, .55); x += (vencedor ? 1.15 : 1.3) - .55 * x / dur; }
+    }),
+    calar() { if (!rufo) return; const g = rufo; rufo = null; g.gain.setTargetAtTime(0, ac.currentTime, .015); setTimeout(() => g.disconnect(), 200); },
     degrau: efeito((t, i) => { bombo(t); prato(t, .22, .5, 3000); [60, 64, 67].forEach(n => nota(n + i * 3, t, .7, .16)); }),
     fanfarra: efeito(t => { [[67, 0], [67, .14], [67, .28], [72, .42], [76, .7], [79, .98]].forEach(([n, x]) => { nota(n, t + x, .4, .16, "square"); nota(n - 12, t + x, .45, .22); }); [60, 64, 67, 72, 76].forEach(n => nota(n, t + 1.26, 1.8, .13)); prato(t + 1.26, .28, .9, 3000); })
   };
