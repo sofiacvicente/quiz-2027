@@ -18,7 +18,7 @@ window.Rede = function (codigo, papel, aoReceber, aoMudar) {
   return { enviar(d) { const s = JSON.stringify(d); clientes.forEach(c => { if (c.connected) c.publish(falar, s, { qos: 0 }); }); }, fechar() { clientes.forEach(c => c.end(true)); } };
 };
 window.esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-window.num = n => { const [i, d] = String(n).split("."); return i.replace(/\B(?=(\d{3})+(?!\d))/g, " ") + (d ? "," + d : ""); };
+window.num = n => { const [i, d] = String(+n || 0).split("."); return i.replace(/\B(?=(\d{3})+(?!\d))/g, " ") + (d ? "," + d : ""); };
 window.ICONES = ["🍇", "🥂", "🎆", "🎈"];
 window.ecraAceso = async () => { try { await navigator.wakeLock.request("screen"); } catch {} };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) ecraAceso(); });

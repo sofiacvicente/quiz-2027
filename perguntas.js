@@ -2,38 +2,39 @@
 // tipo "escolha": certa = posição da resposta certa (0 é a primeira)
 // tipo "numero": ganha quem ficar mais perto; decimal: true aceita casas decimais
 // tipo "previsao" e "texto": não dão pontos, ficam guardadas para o fim de 2027
+// imagem: um emoji, ou o caminho de uma foto dentro da pasta (por exemplo "fotos/praia.jpg")
 window.RONDAS = [
   { nome: "O ano em revista", regra: "Quatro respostas, só uma está certa. Quem acerta mais depressa ganha mais pontos.", perguntas: [
-    { tipo: "escolha", texto: "Qual foi eleita a Palavra do Ano 2026 em Portugal?", opcoes: ["Tempestades", "Habitação", "Farmar", "Eclipse"], certa: 1, nota: "\"Farmar\" e \"eclipse\" também estavam entre as dez finalistas." },
-    { tipo: "escolha", texto: "Que seleção eliminou Portugal no Mundial de 2026?", opcoes: ["Argentina", "França", "Espanha", "Croácia"], certa: 2, nota: "1-0 nos oitavos, com golo de Merino nos descontos. A Espanha acabou campeã." },
-    { tipo: "escolha", texto: "Quem ganhou a Taça de Portugal de futebol masculino?", opcoes: ["Torreense", "Sporting", "FC Porto", "Fafe"], certa: 0, nota: "2-1 ao Sporting no prolongamento. Foi a primeira equipa fora da primeira divisão a ganhar a Taça." },
-    { tipo: "escolha", texto: "O que fez a missão Artemis II, em abril?", opcoes: ["Aterrou na Lua", "Chegou a Marte", "Levou turistas à Estação Espacial", "Deu a volta à Lua sem aterrar"], certa: 3, nota: "Quatro astronautas, cerca de nove dias de viagem." },
-    { tipo: "escolha", texto: "Que país ganhou a Eurovisão 2026, em Viena?", opcoes: ["Israel", "Finlândia", "Bulgária", "Roménia"], certa: 2, nota: "Dara, com \"Bangaranga\". Portugal ficou pela semifinal com os Bandidos do Cante." },
-    { tipo: "escolha", texto: "Que filme ganhou o Óscar de Melhor Filme em 2026?", opcoes: ["Batalha Atrás de Batalha", "Pecadores", "Hamnet", "Frankenstein"], certa: 0, nota: "\"Pecadores\" teve um recorde de 16 nomeações, mas ganhou quatro." },
-    { tipo: "escolha", texto: "Quem levou a Bola de Ouro masculina de 2026?", opcoes: ["Kylian Mbappé", "Harry Kane", "Lamine Yamal", "Rodri"], certa: 1, nota: "Um inglês não ganhava desde Michael Owen, em 2001." },
-    { tipo: "escolha", texto: "O chefe de que marca ficou viral por dar uma dentada minúscula no próprio hambúrguer?", opcoes: ["Burger King", "KFC", "Five Guys", "McDonald's"], certa: 3, nota: "O chefe do Burger King respondeu com uma dentada enorme." },
-    { tipo: "escolha", texto: "Em que distrito português o eclipse de 12 de agosto foi total?", opcoes: ["Bragança", "Faro", "Guarda", "Viana do Castelo"], certa: 0, nota: "Só numa faixa estreita, em Rio de Onor e Guadramil." },
-    { tipo: "escolha", texto: "Quem foi o artista mais ouvido no Spotify em Portugal em 2026?", opcoes: ["Bad Bunny", "Taylor Swift", "Plutónio", "Drake"], certa: 2, nota: "A nível mundial, o primeiro foi Bad Bunny." }
+    { tipo: "escolha", imagem: "📖", texto: "Qual foi eleita a Palavra do Ano 2026 em Portugal?", opcoes: ["Tempestades", "Habitação", "Farmar", "Eclipse"], certa: 1, nota: "\"Farmar\" e \"eclipse\" também estavam entre as dez finalistas." },
+    { tipo: "escolha", imagem: "⚽", texto: "Que seleção eliminou Portugal no Mundial de 2026?", opcoes: ["Argentina", "França", "Espanha", "Croácia"], certa: 2, nota: "1-0 nos oitavos, com golo de Merino nos descontos. A Espanha acabou campeã." },
+    { tipo: "escolha", imagem: "🏆", texto: "Quem ganhou a Taça de Portugal de futebol masculino?", opcoes: ["Torreense", "Sporting", "FC Porto", "Fafe"], certa: 0, nota: "2-1 ao Sporting no prolongamento. Foi a primeira equipa fora da primeira divisão a ganhar a Taça." },
+    { tipo: "escolha", imagem: "🚀", texto: "O que fez a missão Artemis II, em abril?", opcoes: ["Aterrou na Lua", "Chegou a Marte", "Levou turistas à Estação Espacial", "Deu a volta à Lua sem aterrar"], certa: 3, nota: "Quatro astronautas, cerca de nove dias de viagem." },
+    { tipo: "escolha", imagem: "🎤", texto: "Que país ganhou a Eurovisão 2026, em Viena?", opcoes: ["Israel", "Finlândia", "Bulgária", "Roménia"], certa: 2, nota: "Dara, com \"Bangaranga\". Portugal ficou pela semifinal com os Bandidos do Cante." },
+    { tipo: "escolha", imagem: "🎬", texto: "Que filme ganhou o Óscar de Melhor Filme em 2026?", opcoes: ["Batalha Atrás de Batalha", "Pecadores", "Hamnet", "Frankenstein"], certa: 0, nota: "\"Pecadores\" teve um recorde de 16 nomeações, mas ganhou quatro." },
+    { tipo: "escolha", imagem: "🥇", texto: "Quem levou a Bola de Ouro masculina de 2026?", opcoes: ["Kylian Mbappé", "Harry Kane", "Lamine Yamal", "Rodri"], certa: 1, nota: "Um inglês não ganhava desde Michael Owen, em 2001." },
+    { tipo: "escolha", imagem: "🍔", texto: "O chefe de que marca ficou viral por dar uma dentada minúscula no próprio hambúrguer?", opcoes: ["Burger King", "KFC", "Five Guys", "McDonald's"], certa: 3, nota: "O chefe do Burger King respondeu com uma dentada enorme." },
+    { tipo: "escolha", imagem: "🌒", texto: "Em que distrito português o eclipse de 12 de agosto foi total?", opcoes: ["Bragança", "Faro", "Guarda", "Viana do Castelo"], certa: 0, nota: "Só numa faixa estreita, em Rio de Onor e Guadramil." },
+    { tipo: "escolha", imagem: "🎧", texto: "Quem foi o artista mais ouvido no Spotify em Portugal em 2026?", opcoes: ["Bad Bunny", "Taylor Swift", "Plutónio", "Drake"], certa: 2, nota: "A nível mundial, o primeiro foi Bad Bunny." }
   ]},
   { nome: "Verdade ou mentira", regra: "Tradições de Ano Novo pelo mundo. Acontece mesmo ou inventámos?", perguntas: [
-    { tipo: "escolha", texto: "Na Dinamarca, parte-se loiça à porta dos amigos para dar sorte.", opcoes: ["Verdade", "Mentira"], certa: 0, nota: "Quantos mais cacos à porta, mais popular és." },
-    { tipo: "escolha", texto: "Na Grécia, pendura-se um pé de porco à porta de casa.", opcoes: ["Verdade", "Mentira"], certa: 1, nota: "O que se pendura são cebolas." },
-    { tipo: "escolha", texto: "Em Talca, no Chile, há quem passe a noite de Ano Novo no cemitério.", opcoes: ["Verdade", "Mentira"], certa: 0, nota: "Vão milhares de pessoas, para festejar junto de quem já partiu." },
-    { tipo: "escolha", texto: "Na Estónia, a tradição manda passar o dia 1 em jejum.", opcoes: ["Verdade", "Mentira"], certa: 1, nota: "É ao contrário: a tradição é comer sete vezes." },
-    { tipo: "escolha", texto: "Na Colômbia, dá-se a volta ao quarteirão com uma mala vazia.", opcoes: ["Verdade", "Mentira"], certa: 0, nota: "Serve para chamar um ano cheio de viagens." },
-    { tipo: "escolha", texto: "Na Turquia, atiram-se ovos contra a porta de casa para dar sorte.", opcoes: ["Verdade", "Mentira"], certa: 1, nota: "O que se parte à porta são romãs." }
+    { tipo: "escolha", imagem: "🍽️", texto: "Na Dinamarca, parte-se loiça à porta dos amigos para dar sorte.", opcoes: ["Verdade", "Mentira"], certa: 0, nota: "Quantos mais cacos à porta, mais popular és." },
+    { tipo: "escolha", imagem: "🚪", texto: "Na Grécia, pendura-se um pé de porco à porta de casa.", opcoes: ["Verdade", "Mentira"], certa: 1, nota: "O que se pendura são cebolas." },
+    { tipo: "escolha", imagem: "🌙", texto: "Em Talca, no Chile, há quem passe a noite de Ano Novo no cemitério.", opcoes: ["Verdade", "Mentira"], certa: 0, nota: "Vão milhares de pessoas, para festejar junto de quem já partiu." },
+    { tipo: "escolha", imagem: "🍴", texto: "Na Estónia, a tradição manda passar o dia 1 em jejum.", opcoes: ["Verdade", "Mentira"], certa: 1, nota: "É ao contrário: a tradição é comer sete vezes." },
+    { tipo: "escolha", imagem: "🧳", texto: "Na Colômbia, dá-se a volta ao quarteirão com uma mala vazia.", opcoes: ["Verdade", "Mentira"], certa: 0, nota: "Serve para chamar um ano cheio de viagens." },
+    { tipo: "escolha", imagem: "🥚", texto: "Na Turquia, atiram-se ovos contra a porta de casa para dar sorte.", opcoes: ["Verdade", "Mentira"], certa: 1, nota: "O que se parte à porta são romãs." }
   ]},
   { nome: "Quase, quase", regra: "Escreve um número. Ganha mais pontos quem ficar mais perto, por isso responde sempre.", perguntas: [
-    { tipo: "numero", texto: "Quantos golos se marcaram em todo o Mundial de 2026?", certa: 308, unidade: "golos", nota: "Foram 104 jogos, quase três golos por jogo." },
-    { tipo: "numero", texto: "Com que percentagem ganhou António José Seguro a segunda volta das presidenciais?", certa: 66.8, unidade: "%", decimal: true, nota: "Cerca de 3,5 milhões de votos." },
-    { tipo: "numero", texto: "Quantas badaladas dão os templos japoneses na passagem de ano?", certa: 108, unidade: "badaladas", nota: "A última já toca no ano novo." },
-    { tipo: "numero", texto: "Quantos segundos durou o eclipse total em Rio de Onor?", certa: 26, unidade: "segundos", nota: "25,6 segundos, para sermos exatos." },
-    { tipo: "numero", texto: "A que distância máxima da Terra chegou a Artemis II?", certa: 406771, unidade: "km", nota: "Nunca ninguém tinha ido tão longe. O recorde era da Apollo 13." }
+    { tipo: "numero", imagem: "🥅", texto: "Quantos golos se marcaram em todo o Mundial de 2026?", certa: 308, unidade: "golos", nota: "Foram 104 jogos, quase três golos por jogo." },
+    { tipo: "numero", imagem: "🗳️", texto: "Com que percentagem ganhou António José Seguro a segunda volta das presidenciais?", certa: 66.8, unidade: "%", decimal: true, nota: "Cerca de 3,5 milhões de votos." },
+    { tipo: "numero", imagem: "🔔", texto: "Quantas badaladas dão os templos japoneses na passagem de ano?", certa: 108, unidade: "badaladas", nota: "A última já toca no ano novo." },
+    { tipo: "numero", imagem: "🌑", texto: "Quantos segundos durou o eclipse total em Rio de Onor?", certa: 26, unidade: "segundos", nota: "25,6 segundos, para sermos exatos." },
+    { tipo: "numero", imagem: "🌍", texto: "A que distância máxima da Terra chegou a Artemis II?", certa: 406771, unidade: "km", nota: "Nunca ninguém tinha ido tão longe. O recorde era da Apollo 13." }
   ]},
   { nome: "Previsões para 2027", regra: "Aqui não há pontos. As respostas ficam guardadas para verem daqui a um ano.", perguntas: [
-    { tipo: "previsao", texto: "Quem vai ser campeão nacional em 2026/27?", opcoes: ["FC Porto", "Sporting", "Benfica", "Outro"] },
-    { tipo: "previsao", texto: "Portugal chega à final da Eurovisão 2027?", opcoes: ["Sim, e ganha", "Sim, mas não ganha", "Não", "Nem vou ver"] },
-    { tipo: "previsao", texto: "Até quando vão durar as tuas resoluções de Ano Novo?", opcoes: ["Até amanhã", "Até fevereiro", "Até ao verão", "O ano todo"] },
-    { tipo: "texto", texto: "Qual é a tua previsão mais maluca para 2027?" }
+    { tipo: "previsao", imagem: "🏟️", texto: "Quem vai ser campeão nacional em 2026/27?", opcoes: ["FC Porto", "Sporting", "Benfica", "Outro"] },
+    { tipo: "previsao", imagem: "🎶", texto: "Portugal chega à final da Eurovisão 2027?", opcoes: ["Sim, e ganha", "Sim, mas não ganha", "Não", "Nem vou ver"] },
+    { tipo: "previsao", imagem: "📝", texto: "Até quando vão durar as tuas resoluções de Ano Novo?", opcoes: ["Até amanhã", "Até fevereiro", "Até ao verão", "O ano todo"] },
+    { tipo: "texto", imagem: "🔮", texto: "Qual é a tua previsão mais maluca para 2027?" }
   ]}
 ];
