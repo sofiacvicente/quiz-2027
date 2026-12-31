@@ -3,7 +3,7 @@ const QS = RONDAS.flatMap((r, ri) => r.perguntas.map((q, i) => ({ ...q, ...(q.ti
 const TEMPO = { escolha: 20000, numero: 30000, previsao: 20000, texto: 60000 }, LER = 5000, VER = 8000;
 // Tempo e multiplicador da ronda, se ela os tiver
 const dura = x => (RONDAS[x.ri].segundos || 0) * 1000 || TEMPO[x.tipo], vezes = x => RONDAS[x.ri].vezes || 1;
-const CH = "a26-tv3", LET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const CH = new URLSearchParams(location.search).get("jogo") === "1" ? "a26-tv3" : "a26-tv4", LET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 let G, rede, ligados = 0;
 const novoJogo = () => ({ cod: Array.from(crypto.getRandomValues(new Uint8Array(5)), b => LET[b % LET.length]).join(""), fase: "lobby", qi: 0, js: {}, fora: [], ans: {}, res: {}, fim: 0, em: Date.now() });
 const guardar = () => { try { localStorage.setItem(CH, JSON.stringify(G)); } catch {} };

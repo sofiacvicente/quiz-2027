@@ -1,55 +1,66 @@
-// Perguntas do jogo. Para mudar uma, edita o texto e guarda.
-// tipo "escolha": certa = posição da resposta certa (0 é a primeira)
-// tipo "vf": verdadeiro ou falso; certa: true ou false
-// tipo "numero": ganha quem ficar mais perto; decimal: true aceita casas decimais
-// tipo "previsao" e "texto": não dão pontos, ficam guardadas para o fim de 2027
-// Numa ronda, "segundos" muda o tempo para responder e "vezes" multiplica os pontos (2 = a dobrar)
+// Perguntas do quiz. As da primeira versão estão em perguntas-antigas.js (abre tv.html?jogo=1 para as jogar).
+// tipo "escolha": certa é a posição da resposta, a contar do 0. tipo "vf": certa é true ou false.
+// tipo "numero": ganha quem ficar mais perto. Numa ronda, "segundos" muda o tempo e "vezes" multiplica os pontos.
 // imagem: um ou dois emojis, ou o caminho de uma foto dentro da pasta (por exemplo "fotos/praia.jpg")
 window.RONDAS = [
-  { nome: "O ano em revista", imagem: "📰", regra: "Quatro respostas, só uma está certa. Quem acerta mais depressa ganha mais pontos.", perguntas: [
-    { tipo: "escolha", imagem: "📚💬", texto: "Qual foi eleita a Palavra do Ano 2026 em Portugal?", opcoes: ["Tempestades", "Habitação", "Farmar", "Eclipse"], certa: 1, nota: "\"Farmar\" e \"eclipse\" também estavam entre as dez finalistas." },
-    { tipo: "escolha", imagem: "🧧🏮", texto: "Que animal rege 2026 no calendário chinês?", opcoes: ["Dragão", "Serpente", "Cavalo", "Cabra"], certa: 2, nota: "É o ano do Cavalo. A Cabra entra em fevereiro de 2027." },
-    { tipo: "escolha", imagem: "⛷️❄️", texto: "Que animais foram as mascotes dos Jogos Olímpicos de Inverno, em Itália?", opcoes: ["Arminhos", "Marmotas", "Raposas", "Linces"], certa: 0, nota: "Tina e Milo, dois irmãos batizados a partir de Cortina e de Milão." },
-    { tipo: "escolha", imagem: "🚀🌕", texto: "O que fez a missão Artemis II, em abril?", opcoes: ["Aterrou na Lua", "Chegou a Marte", "Levou turistas à Estação Espacial", "Deu a volta à Lua sem aterrar"], certa: 3, nota: "Quatro astronautas, cerca de nove dias de viagem." },
-    { tipo: "escolha", imagem: "🎤🎶", texto: "Que país ganhou a Eurovisão 2026, em Viena?", opcoes: ["Israel", "Finlândia", "Bulgária", "Roménia"], certa: 2, nota: "Dara, com \"Bangaranga\". Portugal ficou pela semifinal com os Bandidos do Cante." },
-    { tipo: "escolha", imagem: "🎬🍿", texto: "Que filme ganhou o Óscar de Melhor Filme em 2026?", opcoes: ["Batalha Atrás de Batalha", "Pecadores", "Hamnet", "Frankenstein"], certa: 0, nota: "\"Pecadores\" teve um recorde de 16 nomeações, mas ganhou quatro." },
-    { tipo: "escolha", imagem: "💿🏆", texto: "Quem ganhou o Grammy de Álbum do Ano em 2026?", opcoes: ["Lady Gaga", "Bad Bunny", "Kendrick Lamar", "Sabrina Carpenter"], certa: 1, nota: "Foi a primeira vez que ganhou um álbum em espanhol." },
-    { tipo: "escolha", imagem: "🍔📱", texto: "O chefe de que marca ficou viral por dar uma dentada minúscula no próprio hambúrguer?", opcoes: ["Burger King", "KFC", "Five Guys", "McDonald's"], certa: 3, nota: "O chefe do Burger King respondeu com uma dentada enorme." },
-    { tipo: "escolha", imagem: "🌘🕶️", texto: "Em que distrito português o eclipse de 12 de agosto foi total?", opcoes: ["Bragança", "Faro", "Guarda", "Viana do Castelo"], certa: 0, nota: "Só numa faixa estreita, em Rio de Onor e Guadramil." },
-    { tipo: "escolha", imagem: "🎧🎵", texto: "Quem foi o artista mais ouvido no Spotify em Portugal em 2026?", opcoes: ["Bad Bunny", "Taylor Swift", "Plutónio", "Drake"], certa: 2, nota: "A nível mundial, o primeiro foi Bad Bunny." }
+  { nome: "Portugal de uma ponta à outra", imagem: "🧭", regra: "Quatro respostas, só uma está certa. Quem acerta mais depressa ganha mais pontos.", perguntas: [
+    { tipo: "escolha", imagem: "⛰️☁️", texto: "Qual é o ponto mais alto de Portugal?", opcoes: ["Serra da Estrela", "Montanha do Pico", "Pico Ruivo", "Serra do Gerês"], certa: 1, nota: "Tem 2 351 metros e fica nos Açores." },
+    { tipo: "escolha", imagem: "🥚🍬", texto: "De que cidade são os ovos moles?", opcoes: ["Coimbra", "Viseu", "Aveiro", "Évora"], certa: 2, nota: "Costumam vir em forma de conchas e de peixes." },
+    { tipo: "escolha", imagem: "📚🏅", texto: "Quem ganhou o Nobel da Literatura em 1998?", opcoes: ["José Saramago", "António Lobo Antunes", "Sophia de Mello Breyner", "Miguel Torga"], certa: 0, nota: "É o único Nobel da Literatura em língua portuguesa." },
+    { tipo: "escolha", imagem: "⛵🌊", texto: "Quem chegou à Índia por mar em 1498?", opcoes: ["Fernão de Magalhães", "Pedro Álvares Cabral", "Bartolomeu Dias", "Vasco da Gama"], certa: 3, nota: "Chegou a Calecute em maio, depois de dez meses de viagem." },
+    { tipo: "escolha", imagem: "🏛️🌞", texto: "Em que cidade fica o templo romano a que chamam Templo de Diana?", opcoes: ["Beja", "Évora", "Braga", "Coimbra"], certa: 1, nota: "Apesar do nome, não há provas de que fosse dedicado a Diana." },
+    { tipo: "escolha", imagem: "🎤🎶", texto: "Que instrumento acompanha o fado, ao lado da viola?", opcoes: ["Cavaquinho", "Acordeão", "Guitarra portuguesa", "Bandolim"], certa: 2, nota: "Tem doze cordas." },
+    { tipo: "escolha", imagem: "🌋🌿", texto: "A que ilha dos Açores chamam Ilha Verde?", opcoes: ["São Miguel", "Terceira", "Flores", "Faial"], certa: 0, nota: "É também a maior ilha do arquipélago." },
+    { tipo: "escolha", imagem: "🌹🎖️", texto: "Em que ano foi a Revolução dos Cravos?", opcoes: ["1970", "1972", "1976", "1974"], certa: 3, nota: "Foi no dia 25 de Abril." },
+    { tipo: "escolha", imagem: "🌉🚗", texto: "Qual é a ponte mais comprida de Portugal?", opcoes: ["25 de Abril", "Vasco da Gama", "Arrábida", "Dona Maria Pia"], certa: 1, nota: "Tem mais de 12 quilómetros, contando com os viadutos." },
+    { tipo: "escolha", imagem: "🎨🐔", texto: "De que cor é o corpo do galo de Barcelos?", opcoes: ["Vermelho", "Branco", "Preto", "Azul"], certa: 2, nota: "A crista é que é vermelha." }
   ]},
-  { nome: "Verdadeiro ou falso", imagem: "🤥", regra: "Tradições e factos da passagem de ano. Acontece mesmo ou inventámos?", perguntas: [
-    { tipo: "vf", imagem: "🍽️💥", texto: "Na Dinamarca, parte-se loiça à porta dos amigos para dar sorte.", certa: true, nota: "Quantos mais cacos à porta, mais popular és." },
-    { tipo: "vf", imagem: "🦘🎆", texto: "A Austrália é o primeiro país do mundo a entrar no novo ano.", certa: false, nota: "É o Quiribáti, no Pacífico. Quando lá é meia-noite, em Lisboa ainda são dez da manhã de dia 31." },
-    { tipo: "vf", imagem: "🚪🐖", texto: "Na Grécia, pendura-se um pé de porco à porta de casa.", certa: false, nota: "O que se pendura são cebolas." },
-    { tipo: "vf", imagem: "🎆🏝️", texto: "O fogo de artifício da Madeira já esteve no Guinness como o maior do mundo.", certa: true, nota: "Foi na passagem de ano de 2006 para 2007." },
-    { tipo: "vf", imagem: "🌙🕯️", texto: "Em Talca, no Chile, há quem passe a noite de Ano Novo no cemitério.", certa: true, nota: "Vão milhares de pessoas, para festejar junto de quem já partiu." },
-    { tipo: "vf", imagem: "🍴⏰", texto: "Na Estónia, a tradição manda passar o dia 1 em jejum.", certa: false, nota: "É ao contrário: a tradição é comer sete vezes." },
-    { tipo: "vf", imagem: "🧳🏠", texto: "Na Colômbia, dá-se a volta ao quarteirão com uma mala vazia.", certa: true, nota: "Serve para chamar um ano cheio de viagens." },
-    { tipo: "vf", imagem: "📅🤔", texto: "2027 vai ter 366 dias.", certa: false, nota: "O próximo ano bissexto é 2028." },
-    { tipo: "vf", imagem: "🚪🥚", texto: "Na Turquia, atiram-se ovos contra a porta de casa para dar sorte.", certa: false, nota: "O que se parte à porta são romãs." },
-    { tipo: "vf", imagem: "⏰🏝️", texto: "Os Açores entram em 2027 uma hora depois de Lisboa.", certa: true, nota: "Quando lá for meia-noite, no continente já é uma da manhã." }
+  { nome: "Verdadeiro ou falso", imagem: "🤥", regra: "Parece mentira? Às vezes é mesmo. Decide depressa.", perguntas: [
+    { tipo: "vf", imagem: "🍌🧪", texto: "As bananas são ligeiramente radioativas.", certa: true, nota: "É por causa do potássio. Podes comer à vontade." },
+    { tipo: "vf", imagem: "🧱🌙", texto: "A Muralha da China vê-se da Lua a olho nu.", certa: false, nota: "É comprida, mas estreita demais para se ver de tão longe." },
+    { tipo: "vf", imagem: "🐂🚩", texto: "Os touros ficam furiosos por verem a cor vermelha.", certa: false, nota: "Não distinguem o vermelho. O que os irrita é o movimento." },
+    { tipo: "vf", imagem: "🍯⏳", texto: "O mel pode durar milhares de anos sem se estragar.", certa: true, nota: "Já se encontrou mel em túmulos do Egito Antigo." },
+    { tipo: "vf", imagem: "🧠💡", texto: "Só usamos 10% do cérebro.", certa: false, nota: "Usamo-lo todo, até a dormir." },
+    { tipo: "vf", imagem: "🔭☀️", texto: "Em Vénus, um dia dura mais do que um ano.", certa: true, nota: "Vénus roda tão devagar que dá primeiro a volta ao Sol." },
+    { tipo: "vf", imagem: "🐙🩸", texto: "Os polvos têm sangue azul.", certa: true, nota: "Tem cobre em vez de ferro." },
+    { tipo: "vf", imagem: "🏖️😱", texto: "As avestruzes enterram a cabeça na areia quando têm medo.", certa: false, nota: "Baixam a cabeça para cuidar dos ovos, ou então fogem a correr." },
+    { tipo: "vf", imagem: "⛪🔎", texto: "O Vaticano é o país mais pequeno do mundo.", certa: true, nota: "Tem menos de meio quilómetro quadrado." },
+    { tipo: "vf", imagem: "🧮🎓", texto: "Einstein chumbou a Matemática na escola.", certa: false, nota: "Era ótimo aluno. O próprio desmentiu essa história." }
   ]},
-  { nome: "Quase, quase", imagem: "🎯", regra: "Escreve um número. Ganha mais pontos quem ficar mais perto, por isso responde sempre.", perguntas: [
-    { tipo: "numero", imagem: "⛪📏", texto: "Quantos metros tem a Sagrada Família, agora a igreja mais alta do mundo?", certa: 172.5, unidade: "metros", decimal: true, nota: "A cruz da torre mais alta ficou pronta em fevereiro de 2026." },
-    { tipo: "numero", imagem: "🗳️📊", texto: "Com que percentagem ganhou António José Seguro a segunda volta das presidenciais?", certa: 66.8, unidade: "%", decimal: true, nota: "Cerca de 3,5 milhões de votos." },
-    { tipo: "numero", imagem: "🔔⛩️", texto: "Quantas badaladas dão os templos japoneses na passagem de ano?", certa: 108, unidade: "badaladas", nota: "A última já toca no ano novo." },
-    { tipo: "numero", imagem: "🌑⏱️", texto: "Quantos segundos durou o eclipse total em Rio de Onor?", certa: 26, unidade: "segundos", nota: "25,6 segundos, para sermos exatos." },
-    { tipo: "numero", imagem: "🌍🚀", texto: "A que distância máxima da Terra chegou a Artemis II?", certa: 406771, unidade: "km", nota: "Nunca ninguém tinha ido tão longe. O recorde era da Apollo 13." }
+  { nome: "Quase, quase", imagem: "🎯", regra: "Escreve um número. Não precisas de acertar em cheio: ganha mais quem ficar mais perto.", perguntas: [
+    { tipo: "numero", imagem: "🦴💀", texto: "Quantos ossos tem um adulto?", certa: 206, unidade: "ossos", nota: "Os bebés nascem com mais, e alguns vão-se juntando." },
+    { tipo: "numero", imagem: "⛪🔔", texto: "Quantos degraus tem a Torre dos Clérigos, no Porto?", certa: 225, unidade: "degraus", nota: "Lá de cima vê-se a cidade toda." },
+    { tipo: "numero", imagem: "🤝⭐", texto: "Quantos países tem a União Europeia?", certa: 27, unidade: "países", nota: "Eram 28 até à saída do Reino Unido." },
+    { tipo: "numero", imagem: "🗼📏", texto: "Quantos metros tem a Torre Eiffel, contando com as antenas?", certa: 330, unidade: "metros", nota: "Cresceu 6 metros em 2022, com uma antena nova." },
+    { tipo: "numero", imagem: "🎹🎵", texto: "Quantas teclas tem um piano?", certa: 88, unidade: "teclas", nota: "São 52 brancas e 36 pretas." },
+    { tipo: "numero", imagem: "🦷😁", texto: "Quantos dentes tem um adulto, com os do siso?", certa: 32, unidade: "dentes", nota: "Muita gente fica com 28, sem os do siso." },
+    { tipo: "numero", imagem: "⛰️📏", texto: "Quantos metros de altura tem a Montanha do Pico?", certa: 2351, unidade: "metros", nota: "A Torre da Serra da Estrela fica nos 1 993." },
+    { tipo: "numero", imagem: "🏃👟", texto: "Quantos quilómetros tem uma maratona?", certa: 42.195, unidade: "quilómetros", decimal: true, nota: "Os últimos 195 metros são os que custam mais." },
+    { tipo: "numero", imagem: "🗺️📍", texto: "Quantos municípios tem Portugal?", certa: 308, unidade: "municípios", nota: "São 278 no continente, 19 nos Açores e 11 na Madeira." },
+    { tipo: "numero", imagem: "☀️🌍", texto: "Quantos minutos demora a luz do Sol a chegar à Terra?", certa: 8.3, unidade: "minutos", decimal: true, nota: "São cerca de 8 minutos e 20 segundos." }
   ]},
   { nome: "O que veio primeiro?", imagem: "🐣", regra: "Duas opções. Escolhe a mais antiga e não demores, que a rapidez conta.", perguntas: [
-    { tipo: "escolha", imagem: "📱💻", texto: "Qual destas redes apareceu primeiro?", opcoes: ["YouTube", "Facebook"], certa: 1, nota: "O Facebook é de 2004 e o YouTube de 2005." },
-    { tipo: "escolha", imagem: "🗽🗼", texto: "Qual destes monumentos foi inaugurado primeiro?", opcoes: ["Estátua da Liberdade", "Torre Eiffel"], certa: 0, nota: "A Estátua da Liberdade é de 1886 e a Torre Eiffel de 1889." },
-    { tipo: "escolha", imagem: "👑🍞", texto: "O que apareceu primeiro?", opcoes: ["A Rainha Isabel II", "O pão de forma às fatias"], certa: 0, nota: "A rainha nasceu em 1926. O pão às fatias só se começou a vender em 1928." },
-    { tipo: "escolha", imagem: "💳💶", texto: "O que chegou primeiro a Portugal?", opcoes: ["A entrada na CEE", "O Multibanco"], certa: 1, nota: "O Multibanco chegou em setembro de 1985. Entrámos na CEE a 1 de janeiro de 1986." },
-    { tipo: "escolha", imagem: "🦈🌳", texto: "O que apareceu primeiro na Terra?", opcoes: ["As árvores", "Os tubarões"], certa: 1, nota: "Os tubarões já nadavam milhões de anos antes de haver árvores." },
-    { tipo: "escolha", imagem: "📠📞", texto: "O que foi inventado primeiro?", opcoes: ["O fax", "O telefone"], certa: 0, nota: "O primeiro fax foi patenteado em 1843, 33 anos antes do telefone." }
+    { tipo: "escolha", imagem: "🧙💍", texto: "Que filme estreou primeiro?", opcoes: ["O primeiro Harry Potter", "O primeiro Senhor dos Anéis"], certa: 0, nota: "Foram os dois em 2001: um em novembro, o outro em dezembro." },
+    { tipo: "escolha", imagem: "🎬🔎", texto: "Que empresa nasceu primeiro?", opcoes: ["Google", "Netflix"], certa: 1, nota: "A Netflix é de 1997 e começou por alugar DVD pelo correio. A Google é de 1998." },
+    { tipo: "escolha", imagem: "🥤🎮", texto: "O que apareceu primeiro?", opcoes: ["Nintendo", "Coca-Cola"], certa: 1, nota: "A Coca-Cola é de 1886. A Nintendo é de 1889 e começou a fazer cartas de jogar." },
+    { tipo: "escolha", imagem: "🎓🏺", texto: "O que existiu primeiro?", opcoes: ["A Universidade de Oxford", "O Império Asteca"], certa: 0, nota: "Em Oxford já se davam aulas por volta de 1096." },
+    { tipo: "escolha", imagem: "📺👀", texto: "O que se viu primeiro na televisão portuguesa?", opcoes: ["Morangos com Açúcar", "Big Brother"], certa: 1, nota: "O Big Brother estreou em 2000 e os Morangos em 2003." },
+    { tipo: "escolha", imagem: "🤠🚢", texto: "Que filme estreou primeiro?", opcoes: ["Toy Story", "Titanic"], certa: 0, nota: "Toy Story é de 1995 e Titanic de 1997." },
+    { tipo: "escolha", imagem: "⛪🌉", texto: "O que foi inaugurado primeiro?", opcoes: ["O Cristo Rei de Almada", "A Ponte 25 de Abril"], certa: 0, nota: "O Cristo Rei é de 1959. A ponte só abriu em 1966." },
+    { tipo: "escolha", imagem: "🎀🧸", texto: "Que brinquedo apareceu primeiro?", opcoes: ["Playmobil", "Barbie"], certa: 1, nota: "A Barbie é de 1959 e os Playmobil de 1974." },
+    { tipo: "escolha", imagem: "📱💬", texto: "Que aplicação apareceu primeiro?", opcoes: ["WhatsApp", "Instagram"], certa: 0, nota: "O WhatsApp é de 2009 e o Instagram de 2010." },
+    { tipo: "escolha", imagem: "🦣🏜️", texto: "O que aconteceu primeiro?", opcoes: ["Desapareceram os últimos mamutes", "Construíram as pirâmides de Gizé"], certa: 1, nota: "Quando as pirâmides foram feitas, ainda havia mamutes numa ilha do Ártico." }
   ]},
   { nome: "Duelo final", imagem: "⚔️", regra: "Só 10 segundos por pergunta e tudo vale a dobrar. Ainda dá para qualquer um ganhar!", segundos: 10, vezes: 2, perguntas: [
-    { tipo: "escolha", imagem: "🐙❤️", texto: "Quantos corações tem um polvo?", opcoes: ["1", "2", "3", "8"], certa: 2, nota: "Dois para as guelras e um para o resto do corpo." },
-    { tipo: "escolha", imagem: "⏰🧮", texto: "Quantos minutos tem um dia?", opcoes: ["1 240", "1 440", "1 640", "3 600"], certa: 1, nota: "São 24 horas vezes 60 minutos." },
-    { tipo: "escolha", imagem: "🏞️🛶", texto: "Qual é o maior rio que nasce em Portugal?", opcoes: ["Mondego", "Vouga", "Sado", "Zêzere"], certa: 0, nota: "Nasce na Serra da Estrela. O Tejo e o Douro nascem em Espanha." },
-    { tipo: "escolha", imagem: "👑🌾", texto: "Que rei ficou conhecido como o Lavrador?", opcoes: ["D. Afonso Henriques", "D. João II", "D. Pedro I", "D. Dinis"], certa: 3, nota: "Também escrevia poesia e fundou a universidade portuguesa." },
-    { tipo: "escolha", imagem: "🌍🕐", texto: "Que país tem mais fusos horários?", opcoes: ["Rússia", "Estados Unidos", "França", "China"], certa: 2, nota: "São 12, por causa dos territórios espalhados pelo mundo. A Rússia tem 11." }
+    { tipo: "escolha", imagem: "🩺🧍", texto: "Qual é o maior órgão do corpo humano?", opcoes: ["O fígado", "Os pulmões", "A pele", "O cérebro"], certa: 2, nota: "Num adulto, dava para cobrir quase dois metros quadrados." },
+    { tipo: "escolha", imagem: "🍁❄️", texto: "Qual é a capital do Canadá?", opcoes: ["Otava", "Toronto", "Montreal", "Vancouver"], certa: 0, nota: "Toronto é a maior cidade, mas não é a capital." },
+    { tipo: "escolha", imagem: "🌡️🔩", texto: "Que metal é líquido à temperatura ambiente?", opcoes: ["Chumbo", "Estanho", "Zinco", "Mercúrio"], certa: 3, nota: "Era o que havia nos termómetros antigos." },
+    { tipo: "escolha", imagem: "🎨🖼️", texto: "Quem pintou a Mona Lisa?", opcoes: ["Miguel Ângelo", "Leonardo da Vinci", "Rafael", "Picasso"], certa: 1, nota: "Está no Museu do Louvre, em Paris." },
+    { tipo: "escolha", imagem: "🌊🗺️", texto: "Qual é o maior oceano?", opcoes: ["Atlântico", "Índico", "Pacífico", "Ártico"], certa: 2, nota: "É maior do que todos os continentes juntos." },
+    { tipo: "escolha", imagem: "🧮✏️", texto: "Quanto é 7 vezes 8?", opcoes: ["56", "54", "63", "48"], certa: 0, nota: "A conta que toda a gente demora a fazer." },
+    { tipo: "escolha", imagem: "🐾💨", texto: "Qual é o animal terrestre mais rápido?", opcoes: ["Leão", "Chita", "Cavalo", "Lebre"], certa: 1, nota: "Passa dos 100 km por hora, mas só durante uns segundos." },
+    { tipo: "escolha", imagem: "🗣️🌐", texto: "Que língua tem mais falantes nativos?", opcoes: ["Inglês", "Espanhol", "Hindi", "Mandarim"], certa: 3, nota: "O inglês só ganha se contarmos quem o aprendeu depois." },
+    { tipo: "escolha", imagem: "🌉🌁", texto: "Em que cidade fica a ponte Golden Gate?", opcoes: ["São Francisco", "Nova Iorque", "Los Angeles", "Chicago"], certa: 0, nota: "Demorou quatro anos a construir e abriu em 1937." },
+    { tipo: "escolha", imagem: "🏝️🧭", texto: "Que país tem mais ilhas?", opcoes: ["Indonésia", "Filipinas", "Suécia", "Grécia"], certa: 2, nota: "Tem mais de 200 mil, quase todas desertas." }
   ]}
 ];
