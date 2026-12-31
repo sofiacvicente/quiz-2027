@@ -6,7 +6,7 @@ let G, rede, ligados = 0;
 const novoJogo = () => ({ cod: Array.from(crypto.getRandomValues(new Uint8Array(5)), b => LET[b % LET.length]).join(""), fase: "lobby", qi: 0, js: {}, fora: [], ans: {}, res: {}, fim: 0, em: Date.now() });
 const guardar = () => { try { localStorage.setItem(CH, JSON.stringify(G)); } catch {} };
 try { const g = JSON.parse(localStorage.getItem(CH)); if (g && g.cod && QS[g.qi] && Date.now() - g.em < 8 * 36e5) G = g; } catch {}
-G = G || novoJogo();
+G = G || novoJogo(); guardar();
 
 const q = () => QS[G.qi], k = () => `${G.fase}-${G.qi}`, respostas = () => G.ans[G.qi] || {};
 const semPontos = x => x.tipo === "previsao" || x.tipo === "texto";
@@ -156,7 +156,9 @@ function desenhar(novo) {
   const av = $("#av"); av.hidden = G.fase === "fim"; av.disabled = G.fase === "lobby" && !n;
   av.textContent = { lobby: "Começar", ronda: "Vamos a isso", l: "Saltar", p: "Acabar já", r: semPontos(x) ? ultima() ? "Ver o pódio" : "Seguinte" : "Classificação", c: ultima() ? "Ver o pódio" : "Seguinte", podio: "Saltar" }[G.fase] || "";
   const pintar = () => { document.body.dataset.fase = G.fase; m.className = "f-" + G.fase; ECRAS[G.fase](q(), novo); };
-  novo && document.startViewTransition && !document.hidden ? document.startViewTransition(pintar) : pintar();
+  if (novo && document.startViewTransition && !document.hidden) {
+    const v = document.startViewTransition(pintar); v.ready.catch(() => {}); v.finished.catch(() => {}); setTimeout(() => v.skipTransition(), 900);
+  } else pintar();
   Som.musica({ lobby: "sala", ronda: "sala", l: "leitura", p: "pergunta", c: "placar", fim: "sala" }[G.fase] || null); Fogo.ritmo({ lobby: 2200, ronda: 2200, l: 3500, p: 5000, r: 3500, c: 2600, fim: 900 }[G.fase] || 0);
 }
 

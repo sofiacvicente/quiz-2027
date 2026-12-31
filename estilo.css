@@ -250,6 +250,7 @@ blockquote{background:var(--branco);color:var(--noite);border-radius:12px;paddin
 /* passagem de um ecrã para o outro: a pergunta e as opções deslizam para o sítio novo */
 .tv .ceu{view-transition-name:ceu}.tv header{view-transition-name:cimo}.tv footer{view-transition-name:rodape}
 .le h1.so,.perg{view-transition-name:pergunta}.tops{view-transition-name:opcoes}
+::view-transition{pointer-events:none}
 ::view-transition-group(*){animation-duration:.4s;animation-timing-function:cubic-bezier(.3,0,.15,1)}
 ::view-transition-old(root){animation:sai .16s ease-in both}::view-transition-new(root){animation:chega .36s .04s cubic-bezier(.2,.8,.3,1) both}
 ::view-transition-old(ceu),::view-transition-old(rodape){display:none}::view-transition-new(ceu),::view-transition-new(rodape){animation:none}
