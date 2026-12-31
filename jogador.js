@@ -36,7 +36,7 @@ function receber(d) {
 
 const ops = (q, extra) => q.opcoes.map((o, i) => extra(o, i)).join("");
 function desenhar(d, r) {
-  const dentro = ["l", "p", "r"].includes(d.fase); $("#topo").hidden = !dentro; $("#nq").textContent = dentro ? `${d.n} de ${d.de}` : ""; $("#rel").textContent = "";
+  const dentro = ["l", "p", "r"].includes(d.fase); $("#topo").hidden = !dentro; $("#nq").textContent = dentro ? `${d.n} de ${d.de}${d.vezes > 1 ? ` · pontos ×${+d.vezes}` : ""}` : ""; $("#nq").className = d.vezes > 1 ? "dobro" : ""; $("#rel").textContent = "";
   cor(""); m.className = ""; document.body.dataset.fase = d.fase; assentar();
   if (d.fase === "lobby") return msg("Estás dentro!", "Vês o teu nome na TV? O jogo já vai começar.", avatar(av));
   if (d.fase === "ronda") return msg(esc(d.nome), esc(d.regra));
@@ -88,7 +88,7 @@ function resultado(d, r) {
   else if (q.tipo === "numero") { const u = (q.unidade === "%" ? "" : " ") + esc(q.unidade); baixo = `<dl>${r.resp ? `<div><dt>A tua resposta</dt><dd>${num(r.v)}${u}</dd></div>` : ""}<div><dt>Resposta certa</dt><dd>${num(d.certa)}${u}</dd></div></dl>`; }
   else if (r.resp) baixo = `<blockquote>${esc(r.v)}</blockquote>`;
   const fogo = d.semPontos || !q.opcoes ? "" : r.sg > 1 ? `<b class="fogo">🔥 ${num(r.sg)} certas seguidas</b>` : r.sa > 1 ? `<b>Perdeste a sequência de ${num(r.sa)}</b>` : "";
-  const lugar = d.semPontos ? "" : (r.pts ? `<b>${num(r.l)}.º lugar</b>` : "") + `<b>${distancia(r)}</b>`;
+  const lugar = d.semPontos ? "" : d.ultima ? "<b>Olha para a TV: vem aí o pódio!</b>" : (r.pts ? `<b>${num(r.l)}.º lugar</b>` : "") + `<b>${distancia(r)}</b>`;
   m.innerHTML = `<div class="topres">${topo}<div class="linha">${fogo}${lugar}</div></div>${baixo}`;
   if (d.semPontos) r.resp && Toque.guardado(); else if (certo && q.tipo === "escolha") Toque.certo(+r.sg || 1); else if (certo) r.g >= 500 ? Toque.certo(1) : Toque.quase(); else Toque.errado();
   subir(m.querySelector(".ganho"), 0, +r.g || 0, 700, "+");

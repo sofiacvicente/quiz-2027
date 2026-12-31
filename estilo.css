@@ -60,6 +60,8 @@ i svg{display:block;width:1em;height:1em;fill:currentColor}
 .topo,.fundo{display:flex;align-items:center;gap:12px;font-weight:800;flex:none}
 .topo{padding:12px 16px 0;justify-content:space-between}
 #nq{background:#0004;border-radius:99px;padding:5px 15px}
+#nq.dobro,.dobro{background:#ff7a1a;color:#2a0d00;font-weight:800}
+.tv .dobro{border-radius:99px;padding:.1em .7em;margin-left:.4em}
 .tel #rel{font:400 2.1rem/1 Titulo,Brico,sans-serif;font-variant-numeric:tabular-nums;color:var(--sol)}
 .fundo{background:var(--branco);color:var(--noite);padding:7px 14px max(7px,env(safe-area-inset-bottom));font-size:1.15rem}
 .fundo .av{width:40px;height:40px;font-size:32px}

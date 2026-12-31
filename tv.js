@@ -1,7 +1,9 @@
 const $ = s => document.querySelector(s), m = $("#m");
 const QS = RONDAS.flatMap((r, ri) => r.perguntas.map((q, i) => ({ ...q, ...(q.tipo === "vf" ? { tipo: "escolha", opcoes: ["Verdadeiro", "Falso"], certa: q.certa ? 0 : 1 } : {}), ri, i, de: r.perguntas.length })));
-const DUR = { escolha: 20000, numero: 30000, previsao: 20000, texto: 60000 }, LER = 5000, VER = 8000, PODIO = 9500;
-const CH = "a26-tv2", LET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const TEMPO = { escolha: 20000, numero: 30000, previsao: 20000, texto: 60000 }, LER = 5000, VER = 8000, PODIO = 9500;
+// Tempo e multiplicador da ronda, se ela os tiver
+const dura = x => (RONDAS[x.ri].segundos || 0) * 1000 || TEMPO[x.tipo], vezes = x => RONDAS[x.ri].vezes || 1;
+const CH = "a26-tv3", LET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 let G, rede, ligados = 0;
 const novoJogo = () => ({ cod: Array.from(crypto.getRandomValues(new Uint8Array(5)), b => LET[b % LET.length]).join(""), fase: "lobby", qi: 0, js: {}, fora: [], ans: {}, res: {}, fim: 0, em: Date.now() });
 const guardar = () => { try { localStorage.setItem(CH, JSON.stringify(G)); } catch {} };
@@ -25,10 +27,11 @@ function emitir() {
   const x = q(), d = { t: "e", seq: ultSeq, k: k(), fase: G.fase, ids: Object.keys(G.js), fora: G.fora, n: x.i + 1, de: x.de, nome: RONDAS[x.ri].nome };
   const { tipo, texto, opcoes, unidade, decimal } = x;
   if (G.fase === "ronda") d.regra = RONDAS[x.ri].regra;
-  if (G.fase === "l" || G.fase === "p") Object.assign(d, { dur: G.fase === "l" ? LER : DUR[tipo], falta: Math.max(0, G.fim - Date.now()) });
+  if (G.fase === "l" || G.fase === "p") Object.assign(d, { dur: G.fase === "l" ? LER : dura(x), falta: Math.max(0, G.fim - Date.now()) });
   if (G.fase === "l") d.q = { tipo, texto };
   if (G.fase === "p") { d.q = { tipo, texto, opcoes, unidade, decimal }; d.resp = Object.keys(respostas()); }
-  if (G.fase === "r") Object.assign(d, { q: { tipo, texto, opcoes, unidade }, certa: x.certa, semPontos: semPontos(x) });
+  if (G.fase === "r") Object.assign(d, { q: { tipo, texto, opcoes, unidade }, certa: x.certa, semPontos: semPontos(x), ultima: ultima() });
+  if (vezes(x) > 1) d.vezes = vezes(x);
   if (G.fase !== "lobby") {
     const a = respostas(), t = tabela(), velha = {}; if (G.fase === "c") tabela(true).forEach(j => velha[j.id] = j.lugar);
     d.res = {}; if (G.fase === "c") d.top = t.slice(0, 5).map(j => ({ id: j.id, nome: j.nome, av: j.av, pts: j.pts, l: j.lugar }));
@@ -58,7 +61,7 @@ function receber(d) {
     if (a[id]) return;
     if (x.opcoes ? !(Number.isInteger(v) && v >= 0 && v < x.opcoes.length) : x.tipo === "numero" ? !Number.isFinite(v) : typeof v !== "string") return;
     if (typeof v === "string") v = v.slice(0, 90);
-    a[id] = { v, ms: Math.min(DUR[x.tipo], Math.max(0, +d.ms || 0)) }; guardar(); contar();
+    a[id] = { v, ms: Math.min(dura(x), Math.max(0, +d.ms || 0)) }; guardar(); contar();
     if (Object.keys(a).length >= Object.keys(G.js).length) setTimeout(() => { if (G.fase === "p" && q() === x) revelar(); }, 600);
     emitir();
   }
@@ -70,18 +73,18 @@ function revelar() {
   const x = q(), a = respostas(); G.res = {};
   if (x.tipo === "escolha") for (const id in G.js) {
     const certo = a[id] && a[id].v === x.certa;
-    if (a[id]) G.res[id] = certo ? Math.round(1000 - 500 * a[id].ms / DUR.escolha) : 0;
+    if (a[id]) G.res[id] = certo ? Math.round(vezes(x) * (1000 - 500 * a[id].ms / dura(x))) : 0;
     G.js[id].sa = G.js[id].sg || 0; G.js[id].sg = certo ? G.js[id].sa + 1 : 0;
   }
   if (x.tipo === "numero") {
     const l = Object.entries(a).map(([id, r]) => ({ id, d: Math.abs(r.v - x.certa) })).sort((p, s) => p.d - s.d); let lugar = 0;
-    l.forEach((r, i) => { if (i && r.d - l[i - 1].d > 1e-9) lugar = i; G.res[r.id] = [1000, 750, 500, 250][lugar] || 100; });
+    l.forEach((r, i) => { if (i && r.d - l[i - 1].d > 1e-9) lugar = i; G.res[r.id] = vezes(x) * ([1000, 750, 500, 250][lugar] || 100); });
   }
   for (const id in G.res) if (G.js[id]) G.js[id].pts += G.res[id];
   ir("r"); Som.fimTempo(); if (!semPontos(x)) Som.certo();
 }
 function ir(f) {
-  G.fase = f; const t = { l: LER, p: DUR[q().tipo], r: VER, podio: PODIO }[f]; if (t) G.fim = Date.now() + t;
+  G.fase = f; const t = { l: LER, p: dura(q()), r: VER, podio: PODIO }[f]; if (t) G.fim = Date.now() + t;
   guardar(); desenhar(true); emitir();
 }
 function seguinte() { if (ultima()) return ir("podio"); G.qi++; G.res = {}; ir(q().i === 0 ? "ronda" : "l"); }
@@ -90,7 +93,7 @@ function avancar() {
   else if (G.fase === "ronda") ir("l");
   else if (G.fase === "l") ir("p");
   else if (G.fase === "p") revelar();
-  else if (G.fase === "r") semPontos(q()) ? seguinte() : ir("c");
+  else if (G.fase === "r") semPontos(q()) || ultima() ? seguinte() : ir("c");
   else if (G.fase === "c") seguinte();
   else if (G.fase === "podio") ir("fim");
 }
@@ -153,10 +156,10 @@ function desenhar(novo) {
   cena($(".cidade"), Object.values(G.js).slice(-8).map(j => j.av || 0));
   relogios.forEach(clearTimeout); relogios = [];
   const x = q(), dentro = !["lobby", "podio", "fim"].includes(G.fase), n = Object.keys(G.js).length;
-  $("#h1").innerHTML = dentro && G.fase !== "ronda" ? `<b>${x.i + 1} de ${x.de}</b> · ${esc(RONDAS[x.ri].nome)}` : ""; $("#h2").innerHTML = dentro ? `Para entrar: <b>${G.cod}</b>` : "";
-  $("#guarda").hidden = G.fase !== "fim";
+  $("#h1").innerHTML = dentro && G.fase !== "ronda" ? `<b>${x.i + 1} de ${x.de}</b> · ${esc(RONDAS[x.ri].nome)}${vezes(x) > 1 ? ` <em class="dobro">pontos ×${vezes(x)}</em>` : ""}` : ""; $("#h2").innerHTML = dentro ? `Para entrar: <b>${G.cod}</b>` : "";
+  $("#guarda").hidden = G.fase !== "fim"; $("#guarda").textContent = QS.some(semPontos) ? "Guardar previsões" : "Guardar classificação";
   const av = $("#av"); av.hidden = G.fase === "fim"; av.disabled = G.fase === "lobby" && !n;
-  av.textContent = { lobby: "Começar", ronda: "Vamos a isso", l: "Saltar", p: "Acabar já", r: semPontos(x) ? ultima() ? "Ver o pódio" : "Seguinte" : "Classificação", c: ultima() ? "Ver o pódio" : "Seguinte", podio: "Saltar" }[G.fase] || "";
+  av.textContent = { lobby: "Começar", ronda: "Vamos a isso", l: "Saltar", p: "Acabar já", r: ultima() ? "Ver o pódio" : semPontos(x) ? "Seguinte" : "Classificação", c: ultima() ? "Ver o pódio" : "Seguinte", podio: "Saltar" }[G.fase] || "";
   const pintar = () => { document.body.dataset.fase = G.fase; m.className = "f-" + G.fase; ECRAS[G.fase](q(), novo); };
   if (novo && document.startViewTransition && !document.hidden) {
     const v = document.startViewTransition(pintar); v.ready.catch(() => {}); v.finished.catch(() => {}); setTimeout(() => v.skipTransition(), 900);
@@ -170,10 +173,10 @@ setInterval(() => {
   if (!["l", "p", "r", "podio"].includes(G.fase)) return;
   const f = Math.max(0, G.fim - Date.now()), s = Math.ceil(f / 1000);
   if (G.fase === "l") { const b = $("#b"); if (b) b.style.transform = `scaleX(${1 - f / LER})`; if (!f) ir("p"); return; }
-  if (G.fase === "r") { if (!f && !semPontos(q())) ir("c"); return; }
+  if (G.fase === "r") { if (!f && !semPontos(q()) && !ultima()) ir("c"); return; }
   if (G.fase === "podio") { if (!f) ir("fim"); return; }
-  Som.tensao(1 - f / DUR[q().tipo]);
-  const e = $("#rel"); if (e) { e.textContent = s; e.style.setProperty("--f", f / DUR[q().tipo]); e.classList.toggle("pouco", s <= 5); }
+  Som.tensao(1 - f / dura(q()));
+  const e = $("#rel"); if (e) { e.textContent = s; e.style.setProperty("--f", f / dura(q())); e.classList.toggle("pouco", s <= 5); }
   if (s !== ultS) { ultS = s; if (s > 0 && s <= 5) Som.tique(); }
   if (Date.now() > G.fim + 1200) revelar();
 }, 100);
@@ -203,6 +206,6 @@ $("#ecra").hidden = !(document.documentElement.requestFullscreen || document.doc
 // Larga o botão depois do clique, para a barra de espaço avançar o jogo e não voltar a carregar nele
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("button"); if (b) b.blur(); });
 let conf = 0; $("#novo").onclick = e => { const b = e.target; if (G.fase !== "lobby" && !conf) { b.textContent = "Clica outra vez para apagar"; conf = setTimeout(() => { conf = 0; b.textContent = "Novo jogo"; }, 3000); return; } clearTimeout(conf); conf = 0; b.textContent = "Novo jogo"; G = novoJogo(); guardar(); desenhar(); ligar(); };
-$("#guarda").onclick = () => { let s = "Previsões para 2027\n"; QS.forEach((x, i) => { if (!semPontos(x)) return; s += `\n${x.texto}\n`; for (const [id, v] of Object.entries(G.ans[i] || {})) if (G.js[id]) s += `- ${G.js[id].nome}: ${x.opcoes ? x.opcoes[v.v] : v.v}\n`; }); s += "\nClassificação\n" + tabela().map(j => `${j.lugar}. ${j.nome}: ${j.pts}`).join("\n") + "\n"; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([s], { type: "text/plain" })); a.download = "previsoes-2027.txt"; a.click(); };
+$("#guarda").onclick = () => { const pr = QS.some(semPontos); let s = pr ? "Previsões para 2027\n" : "Adeus 2026, Olá 2027\n"; QS.forEach((x, i) => { if (!semPontos(x)) return; s += `\n${x.texto}\n`; for (const [id, v] of Object.entries(G.ans[i] || {})) if (G.js[id]) s += `- ${G.js[id].nome}: ${x.opcoes ? x.opcoes[v.v] : v.v}\n`; }); s += "\nClassificação\n" + tabela().map(j => `${j.lugar}. ${j.nome}: ${j.pts}`).join("\n") + "\n"; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([s], { type: "text/plain" })); a.download = pr ? "previsoes-2027.txt" : "classificacao-2027.txt"; a.click(); };
 QS.forEach(x => { const d = document.createElement("div"); d.innerHTML = figura(x.imagem); });
 ecraAceso(); desenhar(); ligar();

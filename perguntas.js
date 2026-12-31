@@ -3,6 +3,7 @@
 // tipo "vf": verdadeiro ou falso; certa: true ou false
 // tipo "numero": ganha quem ficar mais perto; decimal: true aceita casas decimais
 // tipo "previsao" e "texto": não dão pontos, ficam guardadas para o fim de 2027
+// Numa ronda, "segundos" muda o tempo para responder e "vezes" multiplica os pontos (2 = a dobrar)
 // imagem: um ou dois emojis, ou o caminho de uma foto dentro da pasta (por exemplo "fotos/praia.jpg")
 window.RONDAS = [
   { nome: "O ano em revista", imagem: "📰", regra: "Quatro respostas, só uma está certa. Quem acerta mais depressa ganha mais pontos.", perguntas: [
@@ -36,10 +37,19 @@ window.RONDAS = [
     { tipo: "numero", imagem: "🌑⏱️", texto: "Quantos segundos durou o eclipse total em Rio de Onor?", certa: 26, unidade: "segundos", nota: "25,6 segundos, para sermos exatos." },
     { tipo: "numero", imagem: "🌍🚀", texto: "A que distância máxima da Terra chegou a Artemis II?", certa: 406771, unidade: "km", nota: "Nunca ninguém tinha ido tão longe. O recorde era da Apollo 13." }
   ]},
-  { nome: "Previsões para 2027", imagem: "🔮", regra: "Aqui não há pontos. As respostas ficam guardadas para verem daqui a um ano.", perguntas: [
-    { tipo: "previsao", imagem: "🏟️🏆", texto: "Quem vai ser campeão nacional em 2026/27?", opcoes: ["FC Porto", "Sporting", "Benfica", "Outro"] },
-    { tipo: "previsao", imagem: "🎤⭐", texto: "Portugal chega à final da Eurovisão 2027?", opcoes: ["Sim, e ganha", "Sim, mas não ganha", "Não", "Nem vou ver"] },
-    { tipo: "previsao", imagem: "📝👟", texto: "Até quando vão durar as tuas resoluções de Ano Novo?", opcoes: ["Até amanhã", "Até fevereiro", "Até ao verão", "O ano todo"] },
-    { tipo: "texto", imagem: "🔮🤪", texto: "Qual é a tua previsão mais maluca para 2027?" }
+  { nome: "O que veio primeiro?", imagem: "🐣", regra: "Duas opções. Escolhe a mais antiga e não demores, que a rapidez conta.", perguntas: [
+    { tipo: "escolha", imagem: "📱💻", texto: "Qual destas redes apareceu primeiro?", opcoes: ["YouTube", "Facebook"], certa: 1, nota: "O Facebook é de 2004 e o YouTube de 2005." },
+    { tipo: "escolha", imagem: "🗽🗼", texto: "Qual destes monumentos foi inaugurado primeiro?", opcoes: ["Estátua da Liberdade", "Torre Eiffel"], certa: 0, nota: "A Estátua da Liberdade é de 1886 e a Torre Eiffel de 1889." },
+    { tipo: "escolha", imagem: "👑🍞", texto: "O que apareceu primeiro?", opcoes: ["A Rainha Isabel II", "O pão de forma às fatias"], certa: 0, nota: "A rainha nasceu em 1926. O pão às fatias só se começou a vender em 1928." },
+    { tipo: "escolha", imagem: "💳💶", texto: "O que chegou primeiro a Portugal?", opcoes: ["A entrada na CEE", "O Multibanco"], certa: 1, nota: "O Multibanco chegou em setembro de 1985. Entrámos na CEE a 1 de janeiro de 1986." },
+    { tipo: "escolha", imagem: "🦈🌳", texto: "O que apareceu primeiro na Terra?", opcoes: ["As árvores", "Os tubarões"], certa: 1, nota: "Os tubarões já nadavam milhões de anos antes de haver árvores." },
+    { tipo: "escolha", imagem: "📠📞", texto: "O que foi inventado primeiro?", opcoes: ["O fax", "O telefone"], certa: 0, nota: "O primeiro fax foi patenteado em 1843, 33 anos antes do telefone." }
+  ]},
+  { nome: "Duelo final", imagem: "⚔️", regra: "Só 10 segundos por pergunta e tudo vale a dobrar. Ainda dá para qualquer um ganhar!", segundos: 10, vezes: 2, perguntas: [
+    { tipo: "escolha", imagem: "🐙❤️", texto: "Quantos corações tem um polvo?", opcoes: ["1", "2", "3", "8"], certa: 2, nota: "Dois para as guelras e um para o resto do corpo." },
+    { tipo: "escolha", imagem: "⏰🧮", texto: "Quantos minutos tem um dia?", opcoes: ["1 240", "1 440", "1 640", "3 600"], certa: 1, nota: "São 24 horas vezes 60 minutos." },
+    { tipo: "escolha", imagem: "🏞️🛶", texto: "Qual é o maior rio que nasce em Portugal?", opcoes: ["Mondego", "Vouga", "Sado", "Zêzere"], certa: 0, nota: "Nasce na Serra da Estrela. O Tejo e o Douro nascem em Espanha." },
+    { tipo: "escolha", imagem: "👑🌾", texto: "Que rei ficou conhecido como o Lavrador?", opcoes: ["D. Afonso Henriques", "D. João II", "D. Pedro I", "D. Dinis"], certa: 3, nota: "Também escrevia poesia e fundou a universidade portuguesa." },
+    { tipo: "escolha", imagem: "🌍🕐", texto: "Que país tem mais fusos horários?", opcoes: ["Rússia", "Estados Unidos", "França", "China"], certa: 2, nota: "São 12, por causa dos territórios espalhados pelo mundo. A Rússia tem 11." }
   ]}
 ];
