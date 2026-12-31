@@ -189,7 +189,19 @@ document.addEventListener("pointerdown", acordar); Som.pronto(() => { mudo = fal
 $("#av").onclick = e => { avancar(); e.target.blur(); };
 document.addEventListener("keydown", e => { if (e.repeat || e.target.tagName === "BUTTON") return; if (e.code === "Space" || e.code === "ArrowRight") { e.preventDefault(); acordar(); avancar(); } });
 $("#som").onclick = () => { if (primeira) return; Som.alternar(); rotulo(); };
-$("#ecra").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+// Ecrã inteiro: o botão diz sempre o que vai fazer
+const cheio = () => document.fullscreenElement || document.webkitFullscreenElement;
+const comF11 = () => !cheio() && innerHeight >= screen.height - 1 && innerWidth >= screen.width - 1;
+function rotuloEcra() { $("#ecra").textContent = cheio() ? "Sair do ecrã inteiro" : comF11() ? "Sair: carrega em F11" : "Ecrã inteiro"; }
+$("#ecra").onclick = async () => {
+  if (comF11()) return rotuloEcra();
+  const d = document, r = d.documentElement, f = cheio() ? d.exitFullscreen || d.webkitExitFullscreen : r.requestFullscreen || r.webkitRequestFullscreen;
+  try { await f.call(cheio() ? d : r); } catch {} rotuloEcra();
+};
+["fullscreenchange", "webkitfullscreenchange", "resize"].forEach(e => addEventListener(e, () => setTimeout(rotuloEcra, 60))); rotuloEcra();
+$("#ecra").hidden = !(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+// Larga o botão depois do clique, para a barra de espaço avançar o jogo e não voltar a carregar nele
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("button"); if (b) b.blur(); });
 let conf = 0; $("#novo").onclick = e => { const b = e.target; if (G.fase !== "lobby" && !conf) { b.textContent = "Clica outra vez para apagar"; conf = setTimeout(() => { conf = 0; b.textContent = "Novo jogo"; }, 3000); return; } clearTimeout(conf); conf = 0; b.textContent = "Novo jogo"; G = novoJogo(); guardar(); desenhar(); ligar(); };
 $("#guarda").onclick = () => { let s = "Previsões para 2027\n"; QS.forEach((x, i) => { if (!semPontos(x)) return; s += `\n${x.texto}\n`; for (const [id, v] of Object.entries(G.ans[i] || {})) if (G.js[id]) s += `- ${G.js[id].nome}: ${x.opcoes ? x.opcoes[v.v] : v.v}\n`; }); s += "\nClassificação\n" + tabela().map(j => `${j.lugar}. ${j.nome}: ${j.pts}`).join("\n") + "\n"; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([s], { type: "text/plain" })); a.download = "previsoes-2027.txt"; a.click(); };
 QS.forEach(x => { const d = document.createElement("div"); d.innerHTML = figura(x.imagem); });
